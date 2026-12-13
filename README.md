@@ -6,7 +6,7 @@
 
 **An MCP server for Microsoft Dataverse.**
 
-100 tools · 4 resources · 5 guided workflows · Three auth modes
+101 tools · 4 resources · 5 guided workflows · Three auth modes
 
 [![npm](https://img.shields.io/npm/v/mcp-dataverse)](https://www.npmjs.com/package/mcp-dataverse)
 [![npm downloads](https://img.shields.io/npm/dm/mcp-dataverse)](https://www.npmjs.com/package/mcp-dataverse)

@@ -5,10 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — [Semantic V
 
 ---
 
-## [Unreleased]
+## [0.8.0] - 2026-12-13
 
 ### Added
 
+- **`dataverse_delete_file`** -- New destructive tool that deletes the file stored in a Dataverse file or image column (`DELETE {entitySet}({id})/{column}`); the record is kept. It declares `readOnlyHint: false` / `destructiveHint: true`, so it is hidden and refused in read-only mode (`MCP_READ_ONLY=true`), carries the `DESTRUCTIVE_OP` guardrail warning, and is part of the `file_operations` guide. Tool count: 100 -> 101 (82 core + 19 app bridge).
 - **Read-only mode** — Set `MCP_READ_ONLY=true` (or `"readOnly": true` in `config.json`) to expose only tools that declare `readOnlyHint: true` (64 of 100) and refuse every other call with a `PERMISSIONS` error. Tools without annotations are treated as writes. The server logs how many tools are exposed at startup.
 - **MCP `structuredContent` + `outputSchema` on all 81 core tools** — Every tool result now carries machine-readable `structuredContent` (the `{summary, data, suggestions, warnings?, prerequisite?, errorCategory?}` envelope) alongside the text payload, and every core tool declares the shared envelope `outputSchema`. MCP clients can consume typed results instead of parsing `content[0].text`. The 19 MCP App bridge tools intentionally opt out (machine-facing JSON, not the agent envelope).
 - **Idle session eviction for HTTP transport** — Sessions are now tracked with last-activity timestamps and evicted after `MCP_HTTP_SESSION_TTL_MS` (default 30 min, `0` disables). Prevents unbounded growth of the per-session Server+transport map when clients vanish without closing.
@@ -19,13 +20,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — [Semantic V
 ### Fixed
 
 - **Six tools had no MCP annotations** — `dataverse_check_record_access` (read-only), `dataverse_grant_access`, `dataverse_revoke_access`, `dataverse_merge_records`, `dataverse_create_table` and `dataverse_create_relationship` now declare read-only/destructive/idempotent hints, so clients can ask for approval correctly and read-only mode can classify them. `dataverse_revoke_access` and `dataverse_merge_records` are marked destructive.
-- **Stale guardrail entry** — Removed the non-existent `dataverse_delete_file` from the destructive-tool list in `guardrails.ts`.
+- **Stale guardrail entry** — The `dataverse_delete_file` guardrail entry now refers to a real tool (see Added) instead of a non-existent one.
 - **`MCP_TRANSPORT` / `MCP_HTTP_PORT` env vars were silently ignored** — `parseTransportArgs()` only read CLI flags, so the documented README-style invocation (`MCP_TRANSPORT=http node dist/server.js`) started in stdio mode. Env vars now work; CLI flags still take precedence.
 - **Pre-existing `tsc --noEmit` error in `src/update.ts`** (`match[2]` possibly undefined).
 
 ### Security
 
 - **Salted key derivation for at-rest encryption (v2 blob format)** — The AES-256-GCM key now mixes a per-install 256-bit random salt (mode-0600 `~/.mcp-dataverse/.salt`) into derivation, replacing the purely deterministic machine+user seed that anyone with host knowledge could reproduce. v1 blobs still decrypt (transparent backward compatibility; MSAL cache auto-migrates on next write). Degrades gracefully to v1 when the salt file cannot be persisted.
+
+- **Dependency security updates** -- `npm audit --omit=dev` went from 14 vulnerabilities (2 critical, 9 high) to 0. `@azure/msal-node` 2.x -> 7.2.4 (uuid bounds-check advisory and the authorization-code parameter disclosure advisory), `@modelcontextprotocol/sdk` -> 1.32.2 (and with it `@hono/node-server`, `hono`, `body-parser`, `express-rate-limit`, `ip-address`, `cross-spawn`, `fast-uri`), `zod` 3 -> 4.
+- **Zod 4 migration** -- `z.literal(true, { errorMap })` became `{ message }`, `z.record(valueType)` became `z.record(z.string(), valueType)`, and record/GUID inputs use `z.guid()` instead of `z.string().uuid()`: Zod 4's `uuid()` enforces RFC version/variant bits and would reject some real Dataverse GUIDs, whereas `z.guid()` accepts any 8-4-4-4-12 hex GUID as before.
 
 ### Internal
 

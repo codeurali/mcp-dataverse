@@ -2,7 +2,7 @@
 
 > **Version**: 0.7.7 | **API Version**: Dataverse Web API v9.2 | **Transport**: stdio · HTTP/SSE
 
-100 tools across 28 categories (81 core + 19 MCP App bridge) for full Dataverse lifecycle: schema, CRUD, FetchXML, solutions, plugins, audit, files, users, teams, RBAC, attribute management, environment variables, workflows, schema write, record access, web resources, and more.
+101 tools across 28 categories (82 core + 19 MCP App bridge) for full Dataverse lifecycle: schema, CRUD, FetchXML, solutions, plugins, audit, files, users, teams, RBAC, attribute management, environment variables, workflows, schema write, record access, web resources, and more.
 
 ---
 
@@ -1002,7 +1002,7 @@ Lists saved (system) and optionally personal views for a Dataverse table, includ
 
 ---
 
-### 20. Files (2 tools)
+### 20. Files (3 tools)
 
 #### `dataverse_upload_file_column`
 
@@ -1047,6 +1047,29 @@ Downloads a file from a Dataverse file or image column. Returns the file as a ba
   "fileName": "report.pdf",
   "sizeBytes": 204800,
   "contentBase64": "JVBERi0x..."
+}
+```
+
+---
+
+#### `dataverse_delete_file`
+
+Deletes the file stored in a Dataverse **file or image column**; the record itself is kept. **Irreversible** (destructive, blocked in read-only mode) -- confirm with the user first.
+
+| Parameter       | Type            | Req | Notes                    |
+| --------------- | --------------- | --- | ------------------------ |
+| `entitySetName` | `string`        | ✓   | OData entity set name    |
+| `recordId`      | `string (UUID)` | ✓   | Record GUID              |
+| `columnName`    | `string`        | ✓   | File column logical name |
+
+> "Remove the attachment from account a1b2c3d4 column new_report"
+
+```json
+{
+  "success": true,
+  "entitySetName": "accounts",
+  "recordId": "...",
+  "columnName": "new_report"
 }
 ```
 
