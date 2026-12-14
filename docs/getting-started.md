@@ -5,7 +5,7 @@ description: Quick start guide for MCP Dataverse — install, configure, and con
 
 # Getting Started
 
-MCP Dataverse is an MCP server that gives an AI agent <!--sync:tools-->111<!--/sync--> tools for Microsoft Dataverse. This page takes you from nothing to a first answer about your own data in three steps, then covers configuration, HTTP mode and diagnostics.
+MCP Dataverse is an MCP server that gives an AI agent <!--sync:tools-->163<!--/sync--> tools for Microsoft Dataverse. This page takes you from nothing to a first answer about your own data in three steps, then covers configuration, HTTP mode and diagnostics.
 
 ## Prerequisites
 
@@ -93,6 +93,9 @@ All config values can be set via environment variables (useful for MCP client `e
 | `REQUEST_TIMEOUT_MS` | `requestTimeoutMs`                  |
 | `MAX_RETRIES`        | `maxRetries`                        |
 | `MCP_READ_ONLY`      | `readOnly` (`true` to enable)       |
+| `MCP_REQUIRE_CONFIRMATION` | `requireConfirmation` (`true` to enable) |
+| `MCP_TOOLSET`        | `toolset` (comma list of profiles: `all`, `core`, `data`, `schema`, `admin`, `bulk`, `apps`, or `customer` alone) |
+| `MCP_CUSTOMER_SCOPE` | `customerScope` (JSON text; required with `customer`, see [Customer-safe deployment](/customer-safe-deployment)) |
 | `MCP_MAX_CONCURRENT_REQUESTS` | `maxConcurrentRequests`    |
 | `AUTH_METHOD`        | `authMethod`                        |
 | `MCP_CONFIG_PATH`    | Path to a custom `config.json` file |
@@ -188,7 +191,7 @@ Each check prints a pass or fail line, and the command exits non-zero when one f
 
 ## Performance Tip
 
-MCP Dataverse ships **<!--sync:tools-->111<!--/sync--> tools** to cover the Dataverse API surface. Most AI models perform best with fewer tools loaded in context.
+MCP Dataverse ships **<!--sync:tools-->163<!--/sync--> tools** to cover the Dataverse API surface. Most AI models perform best with fewer tools loaded in context.
 
 > **Recommendation:** In VS Code, open the Chat panel and deselect the tools you don't need for your current task. This reduces noise and helps the agent pick the right tool faster.
 >

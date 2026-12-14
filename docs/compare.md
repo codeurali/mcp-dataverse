@@ -11,21 +11,21 @@ Microsoft publishes its own Dataverse MCP server. If you are choosing an MCP ser
 
 ## In one paragraph
 
-Microsoft's server is a hosted, supported endpoint with a deliberately small tool set (16 tools) and administration built into the Power Platform admin center. MCP Dataverse is a server you run yourself, with a much wider tool set (<!--sync:tools-->111<!--/sync--> tools) aimed at developers, administrators and integrators who need FetchXML, batch and bulk writes, solution export and import, audit, plugin traces and security role management. Many teams will want the first for end-user agents and the second for engineering and administration work, and the two can be connected to the same agent side by side.
+Microsoft's server is a hosted, supported endpoint with a deliberately small tool set (16 tools) and administration built into the Power Platform admin center. MCP Dataverse is a server you run yourself, with a much wider tool set (<!--sync:tools-->163<!--/sync--> tools) aimed at developers, administrators and integrators who need FetchXML, batch and bulk writes, solution export and import, audit, plugin traces and security role management. Many teams will want the first for end-user agents and the second for engineering and administration work, and the two can be connected to the same agent side by side.
 
 ## Side by side
 
 | | Microsoft Dataverse MCP server | MCP Dataverse |
 | :-- | :-- | :-- |
 | **What it is** | A remote server at `https://<org>.crm.dynamics.com/api/mcp`, plus a local stdio proxy (`@microsoft/dataverse`, labelled Preview on npm) | An npm package (`mcp-dataverse`) you run locally over stdio or host yourself over Streamable HTTP |
-| **Tools** | 16 documented tools: semantic search over data and schema, SQL `SELECT` reads, record create, update and delete, table create, update and delete, skills, file transfer, and calling custom APIs | <!--sync:tools-->111<!--/sync--> tools (<!--sync:core-->92<!--/sync--> core and <!--sync:app-->19<!--/sync--> MCP App bridge) across <!--sync:categories-->29<!--/sync--> categories. [Full list](/capabilities) |
+| **Tools** | 16 documented tools: semantic search over data and schema, SQL `SELECT` reads, record create, update and delete, table create, update and delete, skills, file transfer, and calling custom APIs | <!--sync:tools-->163<!--/sync--> tools (<!--sync:core-->144<!--/sync--> core and <!--sync:app-->19<!--/sync--> MCP App bridge) across <!--sync:categories-->48<!--/sync--> categories. [Full list](/capabilities) |
 | **Querying** | SQL `SELECT` with restrictions; semantic search when Dataverse search is enabled | OData, FetchXML (with optional automatic paging), Relevance Search, paged retrieval up to 50,000 records |
 | **Writes at scale** | Per-record tools | Batch requests of up to 1,000 operations with changesets, and bulk create, update, upsert and delete tools |
 | **Administration and diagnostics** | Tables and skills | Solutions (list, components, export, import), audit log, plugin and workflow trace logs, security roles and privileges, teams and users, record sharing, record merge, environment variables, connection references |
 | **Sign-in** | Interactive sign-in or a client app registration, with admin consent per tenant | Device code, client credentials (app registration) or managed identity to Dataverse; an Entra ID JWT or a shared secret from callers in HTTP mode |
 | **Who can use it** | Clients are allowlisted per environment by an administrator; row-level security and security roles apply | Whoever can start or reach the server acts as its configured identity; security roles apply, and you choose that identity |
-| **Safety switches** | Administrator controls in the Power Platform admin center | Read-only mode (<!--sync:readOnly-->69<!--/sync--> read-only tools), destructive and read-only hints on every tool, `confirm: true` on <!--sync:confirm-->14<!--/sync--> tools, optional strict auth for HTTP. No per-tool allowlist |
-| **Interactive UI** | Not listed in the pages checked | Five MCP Apps (table browser, FetchXML workbench, plugin trace viewer, schema explorer, RBAC inspector) plus an Action Review panel for bulk deletes |
+| **Safety switches** | Administrator controls in the Power Platform admin center | Read-only mode (<!--sync:readOnly-->105<!--/sync--> read-only tools), destructive and read-only hints on every tool, `confirm: true` on <!--sync:confirm-->14<!--/sync--> tools, optional strict auth for HTTP. No per-tool allowlist |
+| **Interactive UI** | Not listed in the pages checked | 29 MCP Apps, among them the table browser, FetchXML workbench, plugin trace viewer, schema explorer, RBAC inspector and an Action Review panel for bulk deletes |
 | **Support and licence** | Microsoft | One maintainer, support through GitHub issues. The published package is MIT-licensed; the TypeScript source is not published |
 | **Cost** | Microsoft documents billing of its tool calls in Copilot Credits; check the current terms for your licensing | No fee from this project. Normal Dataverse API limits and your tenant's licensing still apply |
 

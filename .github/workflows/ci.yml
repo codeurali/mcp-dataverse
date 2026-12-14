@@ -23,7 +23,8 @@ jobs:
         run: node --check dist/server.js && echo "dist/server.js syntax OK"
       - name: Check MCP Apps are shipped in dist/
         run: |
-          for d in table-browser fetchxml-workbench plugin-trace-viewer schema-explorer rbac-inspector action-review; do
+          for d in table-browser fetchxml-workbench plugin-trace-viewer schema-explorer rbac-inspector action-review deployment-check access-diagnosis impact-analysis automation-health security-audit rights-compare environment-settings data-quality record-timeline spreadsheet-import test-data operation-pipeline visibility-matrix acceptance-run migration-window data-dictionary config-diff access-assignment environment-cleanup guided-entry personal-data-map customer-space adoption-dashboard; do
             test -s "dist/apps/$d/index.html" || { echo "::error::dist/apps/$d/index.html missing or empty"; exit 1; }
           done
-          echo "dist/apps OK"
+          test "$(ls dist/apps | wc -l)" -eq 29 || { echo "::error::expected 29 apps in dist/apps"; exit 1; }
+          echo "dist/apps OK (29 apps)"

@@ -44,7 +44,7 @@ It targets one case: an MCP server that wraps an existing API or CLI. An MCP ser
 
 | Principle | In this server |
 | :-------- | :------------- |
-| Atomic tools | <!--sync:core-->92<!--/sync--> core tools in <!--sync:categories-->29<!--/sync--> categories, each doing one thing. The agent chains them; the server does not route for it. |
+| Atomic tools | <!--sync:core-->144<!--/sync--> core tools in <!--sync:categories-->48<!--/sync--> categories, each doing one thing. The agent chains them; the server does not route for it. |
 | Structured results | Core tools return the `{ summary, data, suggestions, warnings }` envelope as text and as MCP `structuredContent`, so clients can consume typed results. A shared `outputSchema` is available with `MCP_OUTPUT_SCHEMA=true` but is off by default: it was identical on every tool and made up about half of the tool list payload. |
 | Explicit safety | Tools declare read-only and destructive annotations, and <!--sync:confirm-->14<!--/sync--> operations require `confirm: true`. The limits of that protection are spelled out in [Security and guardrails](/security). |
 | Validated input | Zod schemas on tool inputs, with safe identifier patterns for table and relationship names. |

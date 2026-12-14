@@ -13,10 +13,11 @@ An agent connected to Dataverse can read and change business data, so the useful
 
 | Control | Setting | Effect |
 | :------ | :------ | :----- |
-| Read-only mode | `MCP_READ_ONLY=true` | Only the <!--sync:readOnly-->69<!--/sync--> read-only tools are exposed; every other call is refused |
+| Read-only mode | `MCP_READ_ONLY=true` | Only the <!--sync:readOnly-->105<!--/sync--> read-only tools are exposed; every other call is refused |
+| Confirmation tokens | `MCP_REQUIRE_CONFIRMATION=true` | Destructive tools (delete, delete file, delete column, update table, bulk delete, solution import) refuse to run unless called with a single-use `confirmationToken` (valid 10 minutes, kept in memory) that their preview tool issued for exactly the same arguments. It proves the operation was previewed, not that a person looked at it: the Action Review panel is where the human decides |
 | Strict inbound auth | `MCP_HTTP_REQUIRE_AUTH=true` | The HTTP server refuses to start without a shared secret or Entra ID JWT validation |
 | Token cache encryption | automatic | AES-256-GCM, per-install salted key, file mode `0600` (see [credentials](#where-credentials-are-stored)) |
-| Destructive tools | automatic | <!--sync:destructive-->9<!--/sync--> tools declare `destructiveHint`; <!--sync:confirm-->14<!--/sync--> require `confirm: true` |
+| Destructive tools | automatic | <!--sync:destructive-->15<!--/sync--> tools declare `destructiveHint`; <!--sync:confirm-->14<!--/sync--> require `confirm: true` |
 
 ---
 
@@ -85,12 +86,12 @@ The server adds no permissions. A missing privilege comes back as a `PERMISSIONS
 
 ## Guardrails
 
-Out of <!--sync:tools-->111<!--/sync--> tools, **<!--sync:readOnly-->69<!--/sync--> are read-only**. The rest write, and <!--sync:destructive-->9<!--/sync--> are marked destructive: <!--sync:destructiveList-->`dataverse_delete`, `dataverse_disassociate`, `dataverse_bulk_delete`, `dataverse_import_solution`, `dataverse_replace_role_privileges`, `dataverse_delete_file`, `dataverse_delete_attribute`, `dataverse_revoke_access` and `dataverse_merge_records`<!--/sync-->.
+Out of <!--sync:tools-->163<!--/sync--> tools, **<!--sync:readOnly-->105<!--/sync--> are read-only**. The rest write, and <!--sync:destructive-->15<!--/sync--> are marked destructive: <!--sync:destructiveList-->`dataverse_delete`, `dataverse_disassociate`, `dataverse_bulk_delete`, `dataverse_import_solution`, `dataverse_replace_role_privileges`, `dataverse_delete_file`, `dataverse_delete_attribute`, `dataverse_revoke_access`, `dataverse_merge_records`, `dataverse_cleanup_acceptance_run`, `dataverse_undo_import`, `dataverse_apply_access_assignment`, `dataverse_undo_access_assignment`, `dataverse_apply_cleanup` and `dataverse_purge_test_data`<!--/sync-->.
 
 | Guardrail | What it does |
 | :-------- | :----------- |
 | **Explicit confirmation** | <!--sync:confirm-->14<!--/sync--> tools require `confirm: true`: record and association deletion, role assignment and privilege changes, column creation, update and deletion, table updates, table icons, environment variable creation, and record merging. A missing or false value is rejected. |
-| **Read-only mode** | Set `MCP_READ_ONLY=true` (or `readOnly` in `config.json`) and the server exposes only the <!--sync:readOnly-->69<!--/sync--> read-only tools and refuses every other call with a `PERMISSIONS` error. Tools without a read-only hint are treated as writes. It relies on each tool's own annotation and does not limit what a read tool can read: use a read-only security role for that. |
+| **Read-only mode** | Set `MCP_READ_ONLY=true` (or `readOnly` in `config.json`) and the server exposes only the <!--sync:readOnly-->105<!--/sync--> read-only tools and refuses every other call with a `PERMISSIONS` error. Tools without a read-only hint are treated as writes. It relies on each tool's own annotation and does not limit what a read tool can read: use a read-only security role for that. |
 | **Tool annotations** | Every tool declares read-only, destructive, idempotent and open-world hints so clients can ask for approval. These are hints for the client; the server enforces them only in read-only mode. |
 | **Bulk delete guard** | `dataverse_bulk_delete` refuses a query with no condition (it would delete the whole table) unless you pass `allowUnfiltered=true`. It runs as a Dataverse job, so records deleted before a failure stay deleted. |
 | **Input validation** | Every call is validated with Zod. Table and relationship names are restricted to a safe identifier pattern, and OData string literals are escaped. |
@@ -103,11 +104,17 @@ Out of <!--sync:tools-->111<!--/sync--> tools, **<!--sync:readOnly-->69<!--/sync
 
 ---
 
+## Customer profile
+
+`MCP_TOOLSET=customer` turns the server into a closed set of five tools (the identity tool and four customer-space tools) for a customer who may only see and complete their own records, with a scope that you write in `MCP_CUSTOMER_SCOPE`. It narrows what the server offers and filters every query; it does not replace Dataverse security. **The Dataverse security role of the identity stays the real boundary**: give that identity a minimal custom role. The scope format, the example, what is enforced and the limits are in [Customer-safe deployment](/customer-safe-deployment).
+
+---
+
 ## What is not protected
 
 Plan around these limits.
 
-- **There is no per-tool allowlist.** Outside read-only mode, all <!--sync:tools-->111<!--/sync--> tools are exposed. If an identity may delete records, the agent can ask to. Use read-only mode, limit the identity, or choose the tools your MCP client allows.
+- **There is no per-tool allowlist.** Outside read-only mode, all <!--sync:tools-->163<!--/sync--> tools are exposed. If an identity may delete records, the agent can ask to. Use read-only mode, limit the identity, or choose the tools your MCP client allows.
 - **`confirm` guards against model mistakes, not against a determined caller.** Anyone who can call the server can pass `confirm: true`. Batch requests, the bulk tools (including `bulk_delete`), solution import, `delete_file`, custom actions, record sharing (`grant_access`, `revoke_access`), `create_table` and `create_relationship` do not use `confirm`. A batch can contain deletes.
 - **Annotations are advisory** outside read-only mode: a client decides whether to act on them.
 - **Record content is passed to the model as returned.** Text stored in records, notes or audit logs can contain instructions aimed at an agent, and the server does not filter it. Treat agent output on untrusted data accordingly, and keep write approvals on in your client.

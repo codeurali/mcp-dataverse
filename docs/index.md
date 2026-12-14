@@ -2,7 +2,7 @@
 layout: page
 sidebar: false
 title: MCP Dataverse — MCP server for Microsoft Dataverse
-description: An MCP server that gives AI agents the real Dataverse schema and 111 tools to act on it. Three auth modes. Works with VS Code Copilot, Claude, Cursor, Windsurf and more.
+description: An MCP server that gives AI agents the real Dataverse schema and 163 tools to act on it. Three auth modes. Works with VS Code Copilot, Claude, Cursor, Windsurf and more.
 ---
 
 <div class="hp-root">
@@ -12,7 +12,7 @@ description: An MCP server that gives AI agents the real Dataverse schema and 11
     <span class="hp-mono hp-hero-eyebrow">Model Context Protocol / Microsoft Dataverse</span>
     <h1 class="hp-hero-title">Your agent should read the <em>schema</em> before it writes a query.</h1>
     <p class="hp-hero-sub">
-      Most agents guess at Dataverse: invented columns, malformed OData, blind updates. MCP Dataverse gives them the real data model and 111 tools to work with it, under the identity and permissions you already manage.
+      Most agents guess at Dataverse: invented columns, malformed OData, blind updates. MCP Dataverse gives them the real data model and 163 tools to work with it, under the identity and permissions you already manage.
     </p>
     <div class="hp-hero-actions">
       <a href="/mcp-dataverse/getting-started" class="hp-btn-primary">Get started</a>
@@ -37,7 +37,7 @@ description: An MCP server that gives AI agents the real Dataverse schema and 11
     <div class="hp-item"><span class="idx">01</span><h3>Schema first</h3><p>Agents can read entity definitions, relationships, option sets and keys before they act, so column names are checked rather than guessed.</p></div>
     <div class="hp-item"><span class="idx">02</span><h3>Entra ID identity, Dataverse permissions</h3><p>Sign in with Microsoft Entra ID as a user, an app registration or a managed identity. Dataverse security roles decide what is allowed; the server adds no privilege. <a href="/mcp-dataverse/security">Security and guardrails</a></p></div>
     <div class="hp-item"><span class="idx">03</span><h3>Breadth that matches the platform</h3><p>OData and FetchXML queries, batch requests of up to 1,000 operations, bulk create, update, upsert and delete, solution export and import, audit logs, plugin and workflow traces, security roles, record sharing, record merge, impersonation and delta sync. <a href="/mcp-dataverse/capabilities">Every tool, by category</a></p></div>
-    <div class="hp-item"><span class="idx">04</span><h3>Guardrails you can switch on</h3><p>Read-only mode exposes only the <!--sync:readOnly-->69<!--/sync--> read-only tools and refuses everything else. <!--sync:destructive-->9<!--/sync--> tools are marked destructive, <!--sync:confirm-->14<!--/sync--> require an explicit confirmation, and a hosted server can refuse to start without inbound authentication.</p></div>
+    <div class="hp-item"><span class="idx">04</span><h3>Guardrails you can switch on</h3><p>Read-only mode exposes only the <!--sync:readOnly-->105<!--/sync--> read-only tools and refuses everything else. <!--sync:destructive-->15<!--/sync--> tools are marked destructive, <!--sync:confirm-->14<!--/sync--> require an explicit confirmation, and a hosted server can refuse to start without inbound authentication.</p></div>
     <div class="hp-item"><span class="idx">05</span><h3>Runs where you need it</h3><p>Local over stdio with your own sign-in, or hosted over Streamable HTTP with device code, client credentials or managed identity to Dataverse, and an Entra ID JWT or a shared secret from your callers. <a href="/mcp-dataverse/authentication/">Authentication guide</a></p></div>
     <div class="hp-item"><span class="idx">06</span><h3>One server, any MCP client</h3><p>Setup guides for VS Code Copilot, Claude Desktop, Claude Code, Cursor, Windsurf, Gemini CLI and Codex CLI. Anything that speaks MCP over stdio or Streamable HTTP can connect. <a href="/mcp-dataverse/multi-client-setup">Client setup</a></p></div>
   </div>

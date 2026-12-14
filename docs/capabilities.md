@@ -1,13 +1,13 @@
 ---
 title: Capabilities
-description: Full reference of all 111 MCP Dataverse tools, 4 resource types, and guided workflow templates.
+description: Full reference of all 163 MCP Dataverse tools, 4 resource types, and guided workflow templates.
 ---
 
 # Full Capabilities Reference
 
 > **Version**: 0.8.0 | **API Version**: Dataverse Web API v9.2 | **Transport**: stdio · Streamable HTTP
 
-111 tools (92 core and 19 MCP App bridge tools) · 4 resources · 5 prompts across 29 categories.
+163 tools (144 core and 19 MCP App bridge tools) · 4 resources · 5 prompts across 48 categories.
 
 The table below is generated from the tool registry. For every tool's parameters, safety hints and an example request, see the [complete reference on GitHub](https://github.com/codeurali/mcp-dataverse/blob/master/CAPABILITIES.md); for worked examples, see the [Use Cases](/use-cases) section.
 
@@ -23,11 +23,11 @@ The table below is generated from the tool registry. For every tool's parameters
 | 3 | **Query** | 3 | `query`, `execute_fetchxml`, `retrieve_multiple_with_paging` |
 | 4 | **CRUD** | 6 | `get`, `create`, `update`, `delete`, `upsert`, `assign` |
 | 5 | **Relations** | 4 | `associate`, `associate_bulk`, `disassociate`, `query_associations` |
-| 6 | **Actions & Functions** | 6 | `execute_action`, `execute_function`, `execute_bound_action`, `execute_bound_function`, `list_dependencies`, `retrieve_dependencies_for_delete` |
+| 6 | **Actions & Functions** | 7 | `execute_action`, `execute_function`, `execute_bound_action`, `execute_bound_function`, `list_dependencies`, `retrieve_dependencies_for_delete`, `analyze_impact` |
 | 7 | **Batch** | 1 | `batch_execute` |
-| 8 | **Bulk operations** | 5 | `create_multiple`, `update_multiple`, `upsert_multiple`, `preview_bulk_delete`, `bulk_delete` |
+| 8 | **Bulk operations** | 9 | `create_multiple`, `update_multiple`, `upsert_multiple`, `preview_bulk_delete`, `bulk_delete`, `preview_write`, `preview_data_fix`, `apply_data_fix`, `undo_data_fix` |
 | 9 | **Change Tracking** | 1 | `change_detection` |
-| 10 | **Solutions** | 7 | `list_solutions`, `list_solution_components`, `export_solution`, `import_solution`, `get_async_operation`, `publish_customizations`, `create_sitemap` |
+| 10 | **Solutions** | 9 | `list_solutions`, `list_solution_components`, `export_solution`, `preview_solution_import`, `import_solution`, `get_async_operation`, `publish_customizations`, `create_sitemap`, `check_solution_deployment` |
 | 11 | **Impersonation** | 1 | `impersonate` |
 | 12 | **Customization** | 4 | `list_custom_actions`, `list_plugin_steps`, `set_workflow_state`, `list_connection_references` |
 | 13 | **Environment** | 4 | `get_environment_variable`, `set_environment_variable`, `create_environment_variable`, `environment_capabilities` |
@@ -37,22 +37,41 @@ The table below is generated from the tool registry. For every tool's parameters
 | 17 | **Quality** | 1 | `detect_duplicates` |
 | 18 | **Annotations** | 2 | `get_annotations`, `create_annotation` |
 | 19 | **Users** | 2 | `list_users`, `get_user_roles` |
-| 20 | **RBAC** | 7 | `list_roles`, `assign_role_to_user`, `remove_role_from_user`, `assign_role_to_team`, `get_role_privileges`, `add_role_privileges`, `replace_role_privileges` |
+| 20 | **RBAC** | 8 | `list_roles`, `assign_role_to_user`, `remove_role_from_user`, `assign_role_to_team`, `get_role_privileges`, `add_role_privileges`, `replace_role_privileges`, `compare_effective_rights` |
 | 21 | **Views** | 1 | `list_views` |
 | 22 | **Files** | 3 | `upload_file_column`, `download_file_column`, `delete_file` |
 | 23 | **Org** | 2 | `list_business_units`, `list_teams` |
 | 24 | **Workflows & Guides** | 4 | `list_workflows`, `get_workflow`, `list_guides`, `get_guide` |
-| 25 | **Assistance** | 2 | `suggest_tools`, `list_tool_tags` |
-| 26 | **Attributes** | 4 | `create_attribute`, `update_attribute`, `delete_attribute`, `create_lookup_attribute` |
-| 27 | **Schema (write)** | 2 | `create_table`, `create_relationship` |
-| 28 | **Record Access** | 4 | `check_record_access`, `grant_access`, `revoke_access`, `merge_records` |
-| 29 | **Web Resources & Table Icons** | 2 | `create_web_resource`, `set_table_icon` |
-| | **Total (core)** | **92** | |
+| 25 | **Automation health** | 1 | `check_automation_health` |
+| 26 | **Assistance** | 2 | `suggest_tools`, `list_tool_tags` |
+| 27 | **Attributes** | 4 | `create_attribute`, `update_attribute`, `delete_attribute`, `create_lookup_attribute` |
+| 28 | **Schema (write)** | 2 | `create_table`, `create_relationship` |
+| 29 | **Record Access** | 5 | `check_record_access`, `grant_access`, `revoke_access`, `merge_records`, `diagnose_record_access` |
+| 30 | **Security Audit** | 1 | `audit_environment_security` |
+| 31 | **Data Quality** | 1 | `data_quality_report` |
+| 32 | **Adoption Dashboard** | 1 | `adoption_dashboard` |
+| 33 | **Record Timeline** | 1 | `record_timeline` |
+| 34 | **Visibility Matrix** | 1 | `visibility_matrix` |
+| 35 | **Acceptance Run** | 4 | `validate_acceptance_script`, `run_acceptance_step`, `acceptance_report`, `cleanup_acceptance_run` |
+| 36 | **Operation Pipeline** | 1 | `explain_operation_pipeline` |
+| 37 | **Data Dictionary** | 1 | `build_data_dictionary` |
+| 38 | **Web Resources & Table Icons** | 2 | `create_web_resource`, `set_table_icon` |
+| 39 | **Environment settings** | 3 | `review_environment_settings`, `preview_environment_change`, `apply_environment_change` |
+| 40 | **Migration window** | 4 | `preview_migration_window`, `open_migration_window`, `close_migration_window`, `migration_window_status` |
+| 41 | **Spreadsheet import** | 3 | `preview_import`, `apply_import`, `undo_import` |
+| 42 | **Guided record entry** | 3 | `describe_entry_form`, `preview_record_entry`, `create_entry` |
+| 43 | **Access assignment** | 3 | `preview_access_assignment`, `apply_access_assignment`, `undo_access_assignment` |
+| 44 | **Environment cleanup** | 3 | `scan_environment_cleanup`, `preview_cleanup`, `apply_cleanup` |
+| 45 | **Personal data map** | 1 | `map_personal_data` |
+| 46 | **Test data** | 4 | `preview_test_data`, `apply_test_data`, `preview_purge_test_data`, `purge_test_data` |
+| 47 | **Config snapshot and diff** | 3 | `take_config_snapshot`, `compare_config_snapshots`, `list_config_snapshots` |
+| 48 | **Customer space** | 4 | `customer_list_records`, `customer_get_record`, `customer_preview_update`, `customer_apply_update` |
+| | **Total (core)** | **144** | |
 <!-- END GENERATED:summary-table -->
 
 All tool names are prefixed with `dataverse_` (e.g., `dataverse_query`, `dataverse_create`).
 
-On top of the <!--sync:core-->92<!--/sync--> core tools, <!--sync:app-->19<!--/sync--> bridge tools serve five interactive MCP Apps: table browser, FetchXML workbench, plugin trace viewer, schema explorer and RBAC inspector. They are called by the app interfaces rather than by the agent directly, and they return machine-facing JSON.
+On top of the <!--sync:core-->144<!--/sync--> core tools, <!--sync:app-->19<!--/sync--> bridge tools serve five interactive MCP Apps: table browser, FetchXML workbench, plugin trace viewer, schema explorer and RBAC inspector. They are called by the app interfaces rather than by the agent directly, and they return machine-facing JSON.
 
 ---
 
@@ -117,8 +136,8 @@ When an error has a well-known root cause, tools also include an `errorCategory`
 
 ### Guardrails
 
-- **Explicit confirmation:** <!--sync:confirm-->14<!--/sync--> tools (record and association deletion, role and privilege changes, column and table changes, record merging) require `confirm: true`. <!--sync:destructive-->9<!--/sync--> tools declare `destructiveHint: true`.
-- **Read-only mode:** `MCP_READ_ONLY=true` exposes only the <!--sync:readOnly-->69<!--/sync--> read-only tools and refuses every other call.
+- **Explicit confirmation:** <!--sync:confirm-->14<!--/sync--> tools (record and association deletion, role and privilege changes, column and table changes, record merging) require `confirm: true`. <!--sync:destructive-->15<!--/sync--> tools declare `destructiveHint: true`.
+- **Read-only mode:** `MCP_READ_ONLY=true` exposes only the <!--sync:readOnly-->105<!--/sync--> read-only tools and refuses every other call.
 - **Query guardrails** warn about missing `$select`, missing `$filter`, and large result sets
 - **RBAC operations** are idempotent: assigning an already-assigned role returns `"already_assigned"` instead of an error
 

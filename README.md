@@ -6,7 +6,7 @@
 
 **An MCP server for Microsoft Dataverse.**
 
-111 tools · 4 resources · 5 guided workflows · Three auth modes
+163 tools · 4 resources · 5 guided workflows · Three auth modes
 
 [![npm](https://img.shields.io/npm/v/mcp-dataverse)](https://www.npmjs.com/package/mcp-dataverse)
 [![npm downloads](https://img.shields.io/npm/dm/mcp-dataverse)](https://www.npmjs.com/package/mcp-dataverse)
@@ -35,9 +35,9 @@ AI agents hallucinate schema, guess column names, and build broken OData queries
 
 - **Breadth.** OData and FetchXML queries, batch requests of up to 1,000 operations, bulk create, update, upsert and delete, solution export and import, audit logs, plugin and workflow traces, security roles, record sharing, record merge, impersonation and delta sync.
 - **Three auth modes.** Device code (local), client credentials (CI/CD), managed identity (Azure-hosted). Dataverse security roles decide what is allowed; the server adds no privilege.
-- **Guardrails you can switch on.** Read-only mode (`MCP_READ_ONLY=true`) exposes only the <!--sync:readOnly-->69<!--/sync--> read-only tools and refuses every write. Every tool declares read-only or destructive hints, <!--sync:confirm-->14<!--/sync--> tools require an explicit `confirm: true`, and a hosted server can refuse to start without inbound authentication (`MCP_HTTP_REQUIRE_AUTH=true`). See [Security and guardrails](https://codeurali.github.io/mcp-dataverse/security) for what is and is not protected.
+- **Guardrails you can switch on.** Read-only mode (`MCP_READ_ONLY=true`) exposes only the <!--sync:readOnly-->105<!--/sync--> read-only tools and refuses every write. Every tool declares read-only or destructive hints, <!--sync:confirm-->14<!--/sync--> tools require an explicit `confirm: true`, and a hosted server can refuse to start without inbound authentication (`MCP_HTTP_REQUIRE_AUTH=true`). See [Security and guardrails](https://codeurali.github.io/mcp-dataverse/security) for what is and is not protected.
 - **Structured results.** Every core tool returns `{summary, data, suggestions}` as both text and MCP `structuredContent`, so an agent can chain calls without parsing prose.
-- **Interactive MCP Apps.** Table browser, FetchXML workbench, plugin trace viewer, schema explorer and RBAC inspector, for clients that render MCP Apps.
+- **29 interactive MCP Apps.** Table browser, FetchXML workbench, plugin trace viewer, schema explorer, RBAC inspector, Action Review and 23 more (checks, previews and guided forms), for clients that render MCP Apps.
 - **Works with MCP clients over stdio or Streamable HTTP.** Setup guides for VS Code, Claude Desktop, Claude Code, Cursor, Windsurf, Gemini CLI and Codex CLI.
 - **Encrypted token cache.** AES-256-GCM with a per-install salted key, kept out of tool output.
 
@@ -75,6 +75,8 @@ The wizard asks for your environment URL and sign-in mode, writes `~/.mcp-datave
 
 > To look before you write, add `"MCP_READ_ONLY": "true"` to the `env` block: the agent can then read and investigate but not change anything.
 
+> To send the agent fewer tool definitions (fewer tokens per request), set `MCP_TOOLSET` (or `toolset` in `config.json`) to a comma list of profiles: `all` (default), `core` (about 20 everyday tools), `data`, `schema`, `admin`, `bulk`, `apps`, or `customer` on its own (see [Environment variables](#environment-variables)). Discovery tools (`dataverse_suggest_tools`, the guides, `dataverse_whoami`, table lookup) are always included and say how to widen the set; profiles combine with read-only mode. Table metadata is cached for 10 minutes (`MCP_METADATA_CACHE_TTL_MS`, `0` turns it off).
+
 ## Update
 
 ```bash
@@ -99,9 +101,45 @@ For client credentials and managed identity setup, see the [Authentication docs]
 
 ---
 
+## Environment variables
+
+Every setting of `config.json` can also be set in the `env` block of your MCP client. The ones that change what the server exposes or how it behaves:
+
+| Variable | Effect |
+| :------- | :----- |
+| `DATAVERSE_ENV_URL` | The environment to connect to, for example `https://yourorg.crm.dynamics.com`. |
+| `AUTH_METHOD` | `device-code` (default), `client-credentials` or `managed-identity`. |
+| `MCP_READ_ONLY` | `true` exposes only the read-only tools and refuses every write. |
+| `MCP_REQUIRE_CONFIRMATION` | `true` makes destructive tools require a single-use confirmation token. |
+| `MCP_TOOLSET` | Comma list of profiles (`all`, `core`, `data`, `schema`, `admin`, `bulk`, `apps`), or `customer` alone for a customer-safe server. |
+| `MCP_CUSTOMER_SCOPE` | JSON text describing which tables, which records ("mine") and which columns a customer may see and change. Required when `MCP_TOOLSET=customer`. |
+| `MCP_METADATA_CACHE_TTL_MS` | Table-metadata cache lifetime in milliseconds (`0` turns it off). |
+| `MCP_MAX_CONCURRENT_REQUESTS` | Maximum in-flight Dataverse requests. |
+
+`MCP_TOOLSET=customer` exposes only five tools (`dataverse_whoami` and four customer-space tools) and one MCP App, and it cannot be combined with another profile. A minimal scope:
+
+```json
+{
+  "contactId": "6f1c2a3e-8d4b-4f2a-9a57-3b0c1d2e4f60",
+  "tables": {
+    "incident": {
+      "label": "Support requests",
+      "contactColumns": ["customerid"],
+      "readable": ["title", "ticketnumber", "description"],
+      "editable": ["description"]
+    }
+  }
+}
+```
+
+The scope filters every query to the customer's own records, but **the Dataverse security role of the identity remains the real boundary**: give the server's identity a minimal custom role. The full format, what is enforced and the limits are in [Customer-safe deployment](https://codeurali.github.io/mcp-dataverse/customer-safe-deployment).
+
+---
+
+## Capabilities
 ## Capabilities
 
-<!--sync:tools-->111<!--/sync--> tools in <!--sync:categories-->29<!--/sync--> categories (<!--sync:core-->92<!--/sync--> core plus <!--sync:app-->19<!--/sync--> that serve the MCP Apps), generated from the server's tool registry:
+<!--sync:tools-->163<!--/sync--> tools in <!--sync:categories-->48<!--/sync--> categories (<!--sync:core-->144<!--/sync--> core plus <!--sync:app-->19<!--/sync--> that serve the MCP Apps), generated from the server's tool registry:
 
 - **Read and query:** metadata, relationships, option sets, alternate keys, OData, FetchXML, paged retrieval, Relevance Search, delta sync
 - **Write:** create, update, upsert, delete, assign, associate and disassociate, batch (up to 1,000 operations), bulk create, update, upsert and delete

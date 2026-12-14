@@ -145,7 +145,10 @@ export default defineConfig({
       {
         text: "Security",
         collapsed: false,
-        items: [{ text: "Security and guardrails", link: "/security" }],
+        items: [
+          { text: "Security and guardrails", link: "/security" },
+          { text: "Customer-safe deployment", link: "/customer-safe-deployment" },
+        ],
       },
       {
         text: "Multi-Client Setup",
