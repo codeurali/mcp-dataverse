@@ -1,7 +1,7 @@
 {
   "name": "mcp-dataverse",
   "version": "0.8.0",
-  "description": "An MCP server for Microsoft Dataverse with 101 tools for AI agents: OData & FetchXML queries, CRUD, metadata, solutions, audit, batch operations, schema write, record access and more. Device code, client credentials, and managed identity auth. Works with VS Code Copilot, Claude, Cursor, Windsurf and all MCP clients.",
+  "description": "An MCP server for Microsoft Dataverse with 163 tools for AI agents: OData & FetchXML queries, CRUD, metadata, solutions, audit, batch operations, schema write, record access and more. Device code, client credentials, and managed identity auth. Works with VS Code Copilot, Claude, Cursor, Windsurf and all MCP clients.",
   "type": "module",
   "main": "dist/server.js",
   "bin": {
@@ -45,38 +45,15 @@
     "assets/**"
   ],
   "scripts": {
-    "prepublishOnly": "npm run build",
-    "publish:all": "node scripts/publish.mjs",
-    "publish:npm": "node scripts/publish.mjs --npm",
-    "publish:mcp": "node scripts/publish.mjs --mcp",
-    "publish:dry": "node scripts/publish.mjs --dry",
     "clean": "node -e \"const {rmSync}=require('fs'); try{rmSync('dist',{recursive:true})}catch{}\"",
-    "build": "node scripts/build.mjs",
-    "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
     "auth:setup": "node dist/setup-auth.js",
-    "doctor": "node dist/doctor.js",
-    "test": "jest",
-    "test:unit": "jest --testPathPattern=tests/unit",
-    "test:integration": "jest --testPathPattern=tests/integration",
-    "test:coverage": "jest --coverage",
-    "lint": "eslint src/**/*.ts tests/**/*.ts",
-    "typecheck": "tsc --noEmit",
-    "docs:sync": "node --import tsx scripts/docs-sync.ts",
-    "docs:check": "node --import tsx scripts/docs-sync.ts --check",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "src/**/*.ts": [
-      "eslint --fix"
-    ],
-    "tests/**/*.ts": [
-      "eslint --fix"
-    ]
+    "doctor": "node dist/doctor.js"
   },
   "dependencies": {
     "@azure/msal-node": "^7.2.4",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.5.0",
     "jose": "^6.1.3",
     "zod": "^4.6.7"
   },

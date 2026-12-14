@@ -134,7 +134,7 @@ A typical integration loop:
 
 ### Combine with batch for writes
 
-When syncing changes to another system, use [`dataverse_batch_execute`](managing-records.md#batch-operations) to push multiple updates efficiently.
+When syncing changes to another system, use [`dataverse_batch_execute`](managing-records.md#batch-operations-—-dataverse-batch-execute) to push multiple updates efficiently.
 
 ---
 

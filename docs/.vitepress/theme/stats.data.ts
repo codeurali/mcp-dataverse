@@ -11,7 +11,7 @@ export interface Stats {
 const FALLBACK: Stats = {
   downloads: 8300,
   stars: 15,
-  version: '0.7.10',
+  version: '0.8.0',
   releases: 33,
   since: '2026-02-21',
 }

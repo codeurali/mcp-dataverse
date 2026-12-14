@@ -1,0 +1,606 @@
+{
+  "generatedBy": "scripts/docs-sync.ts (npm run docs:sync) -- do not edit",
+  "version": "0.8.0",
+  "resources": 4,
+  "prompts": 5,
+  "apps": [
+    {
+      "id": "table-browser",
+      "title": "Table browser",
+      "count": 3
+    },
+    {
+      "id": "fetchxml-workbench",
+      "title": "FetchXML workbench",
+      "count": 4
+    },
+    {
+      "id": "plugin-trace-viewer",
+      "title": "Plugin trace viewer",
+      "count": 2
+    },
+    {
+      "id": "schema-explorer",
+      "title": "Schema explorer",
+      "count": 3
+    },
+    {
+      "id": "rbac-inspector",
+      "title": "RBAC inspector",
+      "count": 7
+    }
+  ],
+  "totals": {
+    "tools": 163,
+    "core": 144,
+    "app": 19,
+    "categories": 48,
+    "readOnly": 105,
+    "writes": 58,
+    "destructive": 15,
+    "confirm": 14,
+    "destructiveNames": [
+      "dataverse_delete",
+      "dataverse_disassociate",
+      "dataverse_bulk_delete",
+      "dataverse_import_solution",
+      "dataverse_replace_role_privileges",
+      "dataverse_delete_file",
+      "dataverse_delete_attribute",
+      "dataverse_revoke_access",
+      "dataverse_merge_records",
+      "dataverse_cleanup_acceptance_run",
+      "dataverse_undo_import",
+      "dataverse_apply_access_assignment",
+      "dataverse_undo_access_assignment",
+      "dataverse_apply_cleanup",
+      "dataverse_purge_test_data"
+    ],
+    "confirmNames": [
+      "dataverse_update_entity",
+      "dataverse_delete",
+      "dataverse_disassociate",
+      "dataverse_create_environment_variable",
+      "dataverse_assign_role_to_user",
+      "dataverse_remove_role_from_user",
+      "dataverse_assign_role_to_team",
+      "dataverse_replace_role_privileges",
+      "dataverse_create_attribute",
+      "dataverse_update_attribute",
+      "dataverse_delete_attribute",
+      "dataverse_create_lookup_attribute",
+      "dataverse_merge_records",
+      "dataverse_set_table_icon"
+    ]
+  },
+  "categories": [
+    {
+      "id": "auth",
+      "title": "Auth",
+      "icon": "auth",
+      "count": 1,
+      "tools": [
+        "whoami"
+      ]
+    },
+    {
+      "id": "metadata",
+      "title": "Metadata",
+      "icon": "metadata",
+      "count": 9,
+      "tools": [
+        "list_tables",
+        "get_table_metadata",
+        "get_relationships",
+        "list_global_option_sets",
+        "get_option_set",
+        "get_entity_key",
+        "get_attribute_option_set",
+        "resolve_entity_name",
+        "update_entity"
+      ]
+    },
+    {
+      "id": "query",
+      "title": "Query",
+      "icon": "query",
+      "count": 3,
+      "tools": [
+        "query",
+        "execute_fetchxml",
+        "retrieve_multiple_with_paging"
+      ]
+    },
+    {
+      "id": "crud",
+      "title": "CRUD",
+      "icon": "crud",
+      "count": 6,
+      "tools": [
+        "get",
+        "create",
+        "update",
+        "delete",
+        "upsert",
+        "assign"
+      ]
+    },
+    {
+      "id": "relations",
+      "title": "Relations",
+      "icon": "relations",
+      "count": 4,
+      "tools": [
+        "associate",
+        "associate_bulk",
+        "disassociate",
+        "query_associations"
+      ]
+    },
+    {
+      "id": "actions",
+      "title": "Actions & Functions",
+      "icon": "actions",
+      "count": 7,
+      "tools": [
+        "execute_action",
+        "execute_function",
+        "execute_bound_action",
+        "execute_bound_function",
+        "list_dependencies",
+        "retrieve_dependencies_for_delete",
+        "analyze_impact"
+      ]
+    },
+    {
+      "id": "batch",
+      "title": "Batch",
+      "icon": "batch",
+      "count": 1,
+      "tools": [
+        "batch_execute"
+      ]
+    },
+    {
+      "id": "bulk",
+      "title": "Bulk operations",
+      "icon": "bulk",
+      "count": 9,
+      "tools": [
+        "create_multiple",
+        "update_multiple",
+        "upsert_multiple",
+        "preview_bulk_delete",
+        "bulk_delete",
+        "preview_write",
+        "preview_data_fix",
+        "apply_data_fix",
+        "undo_data_fix"
+      ]
+    },
+    {
+      "id": "tracking",
+      "title": "Change Tracking",
+      "icon": "tracking",
+      "count": 1,
+      "tools": [
+        "change_detection"
+      ]
+    },
+    {
+      "id": "solutions",
+      "title": "Solutions",
+      "icon": "solutions",
+      "count": 9,
+      "tools": [
+        "list_solutions",
+        "list_solution_components",
+        "export_solution",
+        "preview_solution_import",
+        "import_solution",
+        "get_async_operation",
+        "publish_customizations",
+        "create_sitemap",
+        "check_solution_deployment"
+      ]
+    },
+    {
+      "id": "impersonation",
+      "title": "Impersonation",
+      "icon": "impersonation",
+      "count": 1,
+      "tools": [
+        "impersonate"
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization",
+      "icon": "customization",
+      "count": 4,
+      "tools": [
+        "list_custom_actions",
+        "list_plugin_steps",
+        "set_workflow_state",
+        "list_connection_references"
+      ]
+    },
+    {
+      "id": "environment",
+      "title": "Environment",
+      "icon": "environment",
+      "count": 4,
+      "tools": [
+        "get_environment_variable",
+        "set_environment_variable",
+        "create_environment_variable",
+        "environment_capabilities"
+      ]
+    },
+    {
+      "id": "trace",
+      "title": "Trace",
+      "icon": "trace",
+      "count": 2,
+      "tools": [
+        "get_plugin_trace_logs",
+        "get_workflow_trace_logs"
+      ]
+    },
+    {
+      "id": "search",
+      "title": "Search",
+      "icon": "search",
+      "count": 1,
+      "tools": [
+        "search"
+      ]
+    },
+    {
+      "id": "audit",
+      "title": "Audit",
+      "icon": "audit",
+      "count": 1,
+      "tools": [
+        "get_audit_log"
+      ]
+    },
+    {
+      "id": "quality",
+      "title": "Quality",
+      "icon": "quality",
+      "count": 1,
+      "tools": [
+        "detect_duplicates"
+      ]
+    },
+    {
+      "id": "annotations",
+      "title": "Annotations",
+      "icon": "annotations",
+      "count": 2,
+      "tools": [
+        "get_annotations",
+        "create_annotation"
+      ]
+    },
+    {
+      "id": "users",
+      "title": "Users",
+      "icon": "users",
+      "count": 2,
+      "tools": [
+        "list_users",
+        "get_user_roles"
+      ]
+    },
+    {
+      "id": "rbac",
+      "title": "RBAC",
+      "icon": "rbac",
+      "count": 8,
+      "tools": [
+        "list_roles",
+        "assign_role_to_user",
+        "remove_role_from_user",
+        "assign_role_to_team",
+        "get_role_privileges",
+        "add_role_privileges",
+        "replace_role_privileges",
+        "compare_effective_rights"
+      ]
+    },
+    {
+      "id": "views",
+      "title": "Views",
+      "icon": "views",
+      "count": 1,
+      "tools": [
+        "list_views"
+      ]
+    },
+    {
+      "id": "files",
+      "title": "Files",
+      "icon": "files",
+      "count": 3,
+      "tools": [
+        "upload_file_column",
+        "download_file_column",
+        "delete_file"
+      ]
+    },
+    {
+      "id": "org",
+      "title": "Org",
+      "icon": "org",
+      "count": 2,
+      "tools": [
+        "list_business_units",
+        "list_teams"
+      ]
+    },
+    {
+      "id": "workflows",
+      "title": "Workflows & Guides",
+      "icon": "workflows",
+      "count": 4,
+      "tools": [
+        "list_workflows",
+        "get_workflow",
+        "list_guides",
+        "get_guide"
+      ]
+    },
+    {
+      "id": "automation-health",
+      "title": "Automation health",
+      "icon": "workflows",
+      "count": 1,
+      "tools": [
+        "check_automation_health"
+      ]
+    },
+    {
+      "id": "assistance",
+      "title": "Assistance",
+      "icon": "assistance",
+      "count": 2,
+      "tools": [
+        "suggest_tools",
+        "list_tool_tags"
+      ]
+    },
+    {
+      "id": "attributes",
+      "title": "Attributes",
+      "icon": "attributes",
+      "count": 4,
+      "tools": [
+        "create_attribute",
+        "update_attribute",
+        "delete_attribute",
+        "create_lookup_attribute"
+      ]
+    },
+    {
+      "id": "schema",
+      "title": "Schema (write)",
+      "icon": "schema",
+      "count": 2,
+      "tools": [
+        "create_table",
+        "create_relationship"
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Record Access",
+      "icon": "access",
+      "count": 5,
+      "tools": [
+        "check_record_access",
+        "grant_access",
+        "revoke_access",
+        "merge_records",
+        "diagnose_record_access"
+      ]
+    },
+    {
+      "id": "security-audit",
+      "title": "Security Audit",
+      "icon": "audit",
+      "count": 1,
+      "tools": [
+        "audit_environment_security"
+      ]
+    },
+    {
+      "id": "data-quality",
+      "title": "Data Quality",
+      "icon": "quality",
+      "count": 1,
+      "tools": [
+        "data_quality_report"
+      ]
+    },
+    {
+      "id": "adoption-dashboard",
+      "title": "Adoption Dashboard",
+      "icon": "quality",
+      "count": 1,
+      "tools": [
+        "adoption_dashboard"
+      ]
+    },
+    {
+      "id": "record-timeline",
+      "title": "Record Timeline",
+      "icon": "audit",
+      "count": 1,
+      "tools": [
+        "record_timeline"
+      ]
+    },
+    {
+      "id": "visibility-matrix",
+      "title": "Visibility Matrix",
+      "icon": "rbac",
+      "count": 1,
+      "tools": [
+        "visibility_matrix"
+      ]
+    },
+    {
+      "id": "acceptance-run",
+      "title": "Acceptance Run",
+      "icon": "quality",
+      "count": 4,
+      "tools": [
+        "validate_acceptance_script",
+        "run_acceptance_step",
+        "acceptance_report",
+        "cleanup_acceptance_run"
+      ]
+    },
+    {
+      "id": "operation-pipeline",
+      "title": "Operation Pipeline",
+      "icon": "workflows",
+      "count": 1,
+      "tools": [
+        "explain_operation_pipeline"
+      ]
+    },
+    {
+      "id": "data-dictionary",
+      "title": "Data Dictionary",
+      "icon": "schema",
+      "count": 1,
+      "tools": [
+        "build_data_dictionary"
+      ]
+    },
+    {
+      "id": "webresources",
+      "title": "Web Resources & Table Icons",
+      "icon": "files",
+      "count": 2,
+      "tools": [
+        "create_web_resource",
+        "set_table_icon"
+      ]
+    },
+    {
+      "id": "environment-settings",
+      "title": "Environment settings",
+      "icon": "environment",
+      "count": 3,
+      "tools": [
+        "review_environment_settings",
+        "preview_environment_change",
+        "apply_environment_change"
+      ]
+    },
+    {
+      "id": "migration-window",
+      "title": "Migration window",
+      "icon": "environment",
+      "count": 4,
+      "tools": [
+        "preview_migration_window",
+        "open_migration_window",
+        "close_migration_window",
+        "migration_window_status"
+      ]
+    },
+    {
+      "id": "spreadsheet-import",
+      "title": "Spreadsheet import",
+      "icon": "bulk",
+      "count": 3,
+      "tools": [
+        "preview_import",
+        "apply_import",
+        "undo_import"
+      ]
+    },
+    {
+      "id": "guided-entry",
+      "title": "Guided record entry",
+      "icon": "crud",
+      "count": 3,
+      "tools": [
+        "describe_entry_form",
+        "preview_record_entry",
+        "create_entry"
+      ]
+    },
+    {
+      "id": "access-assignment",
+      "title": "Access assignment",
+      "icon": "rbac",
+      "count": 3,
+      "tools": [
+        "preview_access_assignment",
+        "apply_access_assignment",
+        "undo_access_assignment"
+      ]
+    },
+    {
+      "id": "environment-cleanup",
+      "title": "Environment cleanup",
+      "icon": "environment",
+      "count": 3,
+      "tools": [
+        "scan_environment_cleanup",
+        "preview_cleanup",
+        "apply_cleanup"
+      ]
+    },
+    {
+      "id": "personal-data-map",
+      "title": "Personal data map",
+      "icon": "audit",
+      "count": 1,
+      "tools": [
+        "map_personal_data"
+      ]
+    },
+    {
+      "id": "test-data",
+      "title": "Test data",
+      "icon": "bulk",
+      "count": 4,
+      "tools": [
+        "preview_test_data",
+        "apply_test_data",
+        "preview_purge_test_data",
+        "purge_test_data"
+      ]
+    },
+    {
+      "id": "config-diff",
+      "title": "Config snapshot and diff",
+      "icon": "environment",
+      "count": 3,
+      "tools": [
+        "take_config_snapshot",
+        "compare_config_snapshots",
+        "list_config_snapshots"
+      ]
+    },
+    {
+      "id": "customer-space",
+      "title": "Customer space",
+      "icon": "rbac",
+      "count": 4,
+      "tools": [
+        "customer_list_records",
+        "customer_get_record",
+        "customer_preview_update",
+        "customer_apply_update"
+      ]
+    }
+  ]
+}

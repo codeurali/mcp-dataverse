@@ -1,11 +1,59 @@
 ---
-title: Customizations
-description: Publish customizations, inspect plugins and custom actions, and manage environment variables and workflow state in Dataverse.
+title: Solutions and customizations
+description: List, export and import solutions, publish customizations, inspect plugins and custom actions, and manage environment variables and workflow state in Dataverse.
 ---
 
-# Customizations
+# Solutions and customizations
 
-Tools for publishing customizations, inspecting plugin steps and custom actions, and managing workflows and environment variables.
+Tools for listing, exporting and importing solutions, publishing customizations, inspecting plugin steps and custom actions, and managing workflows and environment variables.
+
+## Solutions: list, export, import
+
+These tools cover the first steps of a solution lifecycle. They do not add components to a solution, create patches or compare two environments.
+
+### List solutions — `dataverse_list_solutions`
+
+Find a solution's unique name, version, managed flag and publisher. Hidden system solutions are left out unless you ask for them.
+
+```json
+{ "managed": "unmanaged", "publisher": "contoso" }
+```
+
+### See what a solution contains — `dataverse_list_solution_components`
+
+Returns the components with their type resolved to a readable name and a count per type. Narrow with a numeric `componentType` (1 is Entity, 29 is Workflow).
+
+```json
+{ "solutionName": "SalesExtensions", "componentType": 1 }
+```
+
+### Export — `dataverse_export_solution`
+
+Starts an asynchronous export (managed or unmanaged) and waits up to `waitSeconds` for it. Nothing is written to disk. The zip comes back inline only when `includeData` is `true` and the file is small (about 700 KB of base64); otherwise you get the job identifiers and the size. If the job outlives the wait, poll it with `dataverse_get_async_operation` and call the tool again with the returned `exportJobId`. Publish customizations first so the export contains your latest changes.
+
+```json
+{ "solutionName": "SalesExtensions", "managed": false, "waitSeconds": 60 }
+```
+
+### Import — `dataverse_import_solution`
+
+Imports a base64-encoded solution zip with `ImportSolutionAsync` and returns at once with an `asyncOperationId` and an `importJobId`. Follow progress with `dataverse_get_async_operation`, passing both identifiers, and check the result before publishing. The tool is marked destructive because `overwriteUnmanagedCustomizations=true` overwrites unmanaged layers and cannot be undone: leave it `false` unless you know the target has nothing to keep. Use `holdingSolution=true` to stage an upgrade, and `componentParameters` to set environment variable values and connection references during the import. Read-only mode hides this tool.
+
+```json
+{ "customizationFile": "<base64 of the .zip>", "overwriteUnmanagedCustomizations": false, "publishWorkflows": true }
+```
+
+### Follow a job — `dataverse_get_async_operation`
+
+Reads an asynchronous operation (system job) by id: state, status, message, error code and timestamps. Pass `importJobId` as well to include the import percentage and result. Poll every few seconds, not in a tight loop.
+
+```json
+{ "asyncOperationId": "00000000-0000-0000-0000-000000000000", "importJobId": "11111111-1111-1111-1111-111111111111" }
+```
+
+---
+
+## Customizations
 
 ## Publishing Customizations — `dataverse_publish_customizations`
 

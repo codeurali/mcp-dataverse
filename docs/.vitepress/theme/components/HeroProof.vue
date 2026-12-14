@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { data } from '../stats.data'
+import caps from '../capabilities.generated.json'
 
 // 8299 -> "8.2k+": rounded down so the "+" stays true
 const downloads = `${(Math.floor(data.downloads / 100) / 10).toFixed(1)}k+`
@@ -9,8 +10,8 @@ const since = new Date(data.since).toLocaleDateString('en', { month: 'long', yea
 <template>
   <div class="hp-proof">
     <div>
-      <div class="num">100<small>tools</small></div>
-      <div class="lbl">Across 28 categories: records, metadata, FetchXML, batch, audit, security. Includes five interactive MCP Apps.</div>
+      <div class="num">{{ caps.totals.tools }}<small>tools</small></div>
+      <div class="lbl">Across {{ caps.totals.categories }} categories: records, metadata, FetchXML, batch, audit, security. Includes five interactive MCP Apps.</div>
     </div>
     <div>
       <div class="num">{{ downloads }}<small>downloads</small></div>

@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dataverse Schema Explorer</title>
+    <style>
+      html, body { height: 100%; }
+      .app { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+      .app-header { flex-shrink: 0; }
+      .badge-preview { display: none; }
+      .badge-preview.visible { display: inline-block; }
+
+      /* ── Main layout ────────────────────────────────────── */
+      .main {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      /* ── Left pane — table list ─────────────────────────── */
+      .left-pane {
+        width: 300px;
+        min-width: 220px;
+        max-width: 380px;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--divider);
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .left-pane-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px 8px;
+        border-bottom: 1px solid var(--divider);
+        flex-shrink: 0;
+      }
+      .left-pane-title {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-2);
+      }
+      .filter-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--divider);
+        flex-shrink: 0;
+      }
+      .search-input {
+        width: 100%;
+        background: var(--bg-soft);
+        border: 1px solid var(--control-border);
+        border-radius: var(--radius);
+        color: var(--text-1);
+        font-size: 12px;
+        padding: 5px 9px;
+        outline: none;
+        transition: border-color var(--ease);
+      }
+      .search-input::placeholder { color: var(--text-3); }
+      .search-input:focus { border-color: var(--brand); }
+      .filter-row .check-chip { align-self: flex-start; }
+      .table-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 4px 0;
+      }
+      .table-list::-webkit-scrollbar { width: 5px; }
+      .table-list::-webkit-scrollbar-track { background: transparent; }
+      .table-list::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 3px; }
+      .table-row {
+        display: flex;
+        flex-direction: column;
+        padding: 7px 12px;
+        cursor: pointer;
+        border-left: 2px solid transparent;
+        transition: background var(--ease), border-color var(--ease);
+      }
+      .table-row:hover { background: var(--bg-mute); }
+      .table-row.active {
+        background: var(--brand-soft);
+        border-left-color: var(--brand);
+      }
+      .table-row-top {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .table-display-name {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-1);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .table-logical-name {
+        font-size: 12px;
+        color: var(--text-3);
+        margin-top: 1px;
+      }
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 120px;
+        color: var(--text-3);
+        font-size: 12px;
+        text-align: center;
+        padding: 12px;
+      }
+      .clear-btn {
+        font-size: 12px;
+        color: var(--brand-text);
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 2px 4px;
+        border-radius: var(--radius);
+      }
+      .clear-btn { text-decoration: underline; }
+
+      /* ── Right pane — entity card ───────────────────────── */
+      .right-pane {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .entity-empty {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: var(--text-3);
+        font-size: 13px;
+        text-align: center;
+        padding: 24px;
+      }
+            .entity-card {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 20px;
+        display: none;
+      }
+      .entity-card.visible { display: block; }
+      .entity-card::-webkit-scrollbar { width: 5px; }
+      .entity-card::-webkit-scrollbar-track { background: transparent; }
+      .entity-card::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 3px; }
+      .entity-header {
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .entity-display-name {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 400;
+        color: var(--text-1);
+        margin-bottom: 4px;
+      }
+      .entity-logical-name {
+        font-size: 12px;
+        color: var(--text-3);
+        font-family:var(--font-mono);
+        margin-bottom: 8px;
+      }
+      .entity-badges, .rel-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .left-pane-header .badge { font-variant-numeric: tabular-nums; }
+      /* ── Sections ───────────────────────────────────────── */
+      .section { margin-bottom: 20px; }
+      #colTableWrap { overflow-x: auto; }
+      .section-count { white-space: nowrap; }
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .section-title {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-2);
+      }
+      .section-tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-count {
+        font-size: 12px;
+        color: var(--text-3);
+      }
+      .col-search {
+        width: 160px;
+        background: var(--bg-soft);
+        border: 1px solid var(--control-border);
+        border-radius: var(--radius);
+        color: var(--text-1);
+        font-size: 12px;
+        padding: 6px 8px;
+        outline: none;
+        transition: border-color var(--ease);
+      }
+      .col-search:focus { border-color: var(--brand); }
+      .col-search::placeholder { color: var(--text-3); }
+      /* ── Table ──────────────────────────────────────────── */
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      .data-table thead th {
+        text-align: left;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-3);
+        padding: 5px 8px;
+        border-bottom: 1px solid var(--divider);
+        white-space: nowrap;
+        background: var(--bg);
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      .data-table tbody tr {
+        border-bottom: 1px solid var(--divider);
+        transition: background var(--ease);
+      }
+      .data-table tbody tr:hover { background: var(--bg-mute); }
+      .data-table td {
+        padding: 5px 8px;
+        color: var(--text-2);
+        vertical-align: top;
+      }
+      .td-mono {
+        font-family:var(--font-mono);
+        font-size: 12px;
+        color: var(--text-1);
+      }
+      .td-type {
+        font-size: 12px;
+        color: var(--brand-text);
+        font-family:var(--font-mono);
+        white-space: nowrap;
+      }
+      .td-lookup {
+        font-size: 12px;
+        color: var(--text-3);
+        font-family:var(--font-mono);
+      }
+      .show-all-row td {
+        text-align: center;
+        padding: 6px;
+      }
+      .show-all-btn {
+        font-size: 12px;
+        color: var(--text-1);
+        background: none;
+        border: 1px solid var(--control-border);
+        border-radius: var(--radius);
+        cursor: pointer;
+        min-height: 32px;
+        padding: 4px 12px;
+        transition: background var(--ease);
+      }
+      .show-all-btn:hover { background: var(--brand-soft); }
+
+      /* ── Alternate keys ──────────────────────────────────── */
+      .key-list { display: flex; flex-direction: column; gap: 6px; }
+      .key-item {
+        padding: 8px 10px;
+        border-radius: var(--radius);
+        border: 1px solid var(--divider);
+        background: var(--bg-soft);
+      }
+      .key-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-1);
+        font-family:var(--font-mono);
+        margin-bottom: 3px;
+      }
+      .key-attrs {
+        font-size: 12px;
+        color: var(--text-3);
+        font-family:var(--font-mono);
+      }
+
+      /* ── Loading skeleton ───────────────────────────────── */
+      .skeleton {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px 20px;
+      }
+      .skeleton.visible { display: flex; }
+      .skel-line {
+        height: 14px;
+        border-radius: var(--radius);
+        background: var(--bg-mute);
+        background-size: 200% 100%;
+        
+      }
+      @media (max-width: 640px) {
+        html, body { height: auto; }
+        .app { height: auto; min-height: 100vh; overflow: visible; }
+        .main { flex-direction: column; overflow: visible; }
+        .left-pane { width: 100%; max-width: none; min-width: 0; max-height: none; flex-shrink: 0; overflow: visible; border-right: 0; border-bottom: 1px solid var(--divider); }
+        .table-list { flex: none; overflow: visible; }
+        .right-pane { min-height: 50vh; flex: none; overflow: visible; }
+        .entity-card { overflow: visible; padding: var(--sp-4) 0; }
+        .col-search { width: 100%; }
+        .section-header { flex-wrap: wrap; gap: var(--sp-2); }
+        .section-tools { flex-wrap: wrap; }
+        .section-count { white-space: nowrap; }
+      }
+      /* Under 480 px the columns list becomes stacked cards (label above value): key data never hides behind a
+         sideways scroll and type names wrap instead of being cut. */
+      @media (max-width: 480px) {
+        .data-table, .data-table tbody { display: block; }
+        .data-table thead { display: none; }
+        .data-table tbody tr { display: flex; flex-direction: column; gap: var(--sp-1); margin-bottom: var(--sp-2); padding: var(--sp-3); background: var(--bg-soft); border: 1px solid var(--rule); border-radius: var(--radius); }
+        .data-table tbody tr:hover { background: var(--bg-soft); }
+        .data-table td { display: grid; grid-template-columns: minmax(96px, 36%) minmax(0, 1fr); gap: var(--sp-2); padding: 0; border: 0; overflow-wrap: anywhere; }
+        .data-table td::before { content: attr(data-label); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
+        .data-table td:empty { display: none; }
+        .data-table td.td-mono { display: block; font-weight: 600; }
+        .data-table td.td-mono::before { content: none; }
+        .data-table .td-type { white-space: normal; }
+        .data-table tbody tr.show-all-row { display: block; padding: 0; background: none; border: 0; }
+        .data-table .show-all-row td { display: block; text-align: left; }
+        .data-table .show-all-row td::before { content: none; }
+      }
+    </style>
+    <script type="module" crossorigin>(function(){const t=document.createElement("link").relList;if(t&&t.supports&&t.supports("modulepreload"))return;for(const n of document.querySelectorAll('link[rel="modulepreload"]'))a(n);new MutationObserver(n=>{for(const i of n)if(i.type==="childList")for(const o of i.addedNodes)o.tagName==="LINK"&&o.rel==="modulepreload"&&a(o)}).observe(document,{childList:!0,subtree:!0});function s(n){const i={};return n.integrity&&(i.integrity=n.integrity),n.referrerPolicy&&(i.referrerPolicy=n.referrerPolicy),n.crossOrigin==="use-credentials"?i.credentials="include":n.crossOrigin==="anonymous"?i.credentials="omit":i.credentials="same-origin",i}function a(n){if(n.ep)return;n.ep=!0;const i=s(n);fetch(n.href,i)}})();const P="mcp-host-context";function F(e){const t=document.documentElement;e==="dark"||e==="light"?t.setAttribute("data-theme",e):t.removeAttribute("data-theme")}window.addEventListener(P,e=>{const t=e.detail;t&&typeof t=="object"&&"theme"in t&&F(t.theme)});const j="2025-11-21";class K{constructor(t,s={}){this.appInfo=t,this.options=s,window.addEventListener("message",a=>this.onMessage(a))}appInfo;options;ontoolresult;ontoolinput;hostContext={};nextId=1;pending=new Map;async connect(){if(window.parent===window)throw new Error("No MCP host: the page is not embedded in a host frame");const t=await this.request("ui/initialize",{appInfo:this.appInfo,appCapabilities:{},protocolVersion:j},15e3);this.setHostContext(t.hostContext??{}),this.notify("ui/notifications/initialized",{}),this.autoResize()}async callServerTool(t){return await this.request("tools/call",t,this.options.toolTimeoutMs)}async sendMessage(t){if((await this.request("ui/message",{role:"user",content:[{type:"text",text:t}]},5e3)).isError===!0)throw new Error("The host refused the message")}requestTeardown(){this.notify("ui/notifications/request-teardown",{})}setHostContext(t){this.hostContext={...this.hostContext,...t},typeof window.dispatchEvent=="function"&&typeof CustomEvent=="function"&&window.dispatchEvent(new CustomEvent("mcp-host-context",{detail:this.hostContext}))}post(t){window.parent.postMessage({jsonrpc:"2.0",...t},"*")}notify(t,s){this.post({method:t,params:s})}request(t,s,a){const n=this.nextId++;return new Promise((i,o)=>{const l=a?setTimeout(()=>{this.pending.delete(n),o(new Error(`No answer from the host to ${t}`))},a):void 0;this.pending.set(n,{resolve:i,reject:o,timer:l}),this.post({id:n,method:t,params:s})})}onMessage(t){if(t.source!==window.parent)return;const s=t.data;if(!s||typeof s!="object"||s.jsonrpc!=="2.0")return;const a=s.id,n=s.method;if(typeof n=="string"){if(a===void 0){const l=s.params??{};n==="ui/notifications/tool-result"?this.ontoolresult?.(l):n==="ui/notifications/tool-input"?this.ontoolinput?.(l):n==="ui/notifications/host-context-changed"&&this.setHostContext(l);return}n==="ui/resource-teardown"||n==="ping"?this.post({id:a,result:{}}):this.post({id:a,error:{code:-32601,message:`Method not found: ${n}`}});return}if(typeof a!="number")return;const i=this.pending.get(a);if(!i)return;this.pending.delete(a),i.timer&&clearTimeout(i.timer);const o=s.error;o?i.reject(new Error(`MCP error ${o.code??"unknown"}: ${o.message??"Host error"}`)):i.resolve(s.result??{})}autoResize(){if(typeof ResizeObserver>"u")return;let t=!1,s=0,a=0;const n=()=>{t=!1;const l=document.documentElement,r=l.style.height;l.style.height="max-content";const m=Math.ceil(l.getBoundingClientRect().height);l.style.height=r;const y=Math.ceil(window.innerWidth);y===s&&m===a||(s=y,a=m,this.notify("ui/notifications/size-changed",{width:y,height:m}))},i=()=>{t||(t=!0,typeof requestAnimationFrame=="function"?requestAnimationFrame(n):n())},o=new ResizeObserver(i);o.observe(document.documentElement),o.observe(document.body),i()}}function H(e){e.tabIndex=0,e.setAttribute("role","button"),e.classList.contains("active")&&e.setAttribute("aria-current","true"),e.addEventListener("keydown",t=>{t.target!==e||t.key!=="Enter"&&t.key!==" "||(t.preventDefault(),e.click())})}function z(e,t,s){const a=document.activeElement,n=a&&e.contains(a)?a.dataset[t]:void 0;s(),n!==void 0&&Array.from(e.querySelectorAll("*")).find(i=>i.dataset[t]===n)?.focus()}const C=new WeakMap;function D(e,t="Scroll sideways for more columns →",s="Scrollable table"){const a=C.get(e);if(a){e.firstElementChild&&a.observer?.observe(e.firstElementChild),a.update();return}const n=e.parentElement;if(!n)return;let i;if(n.classList.contains("scroll-cue"))i=n;else{i=document.createElement("div"),i.className="scroll-cue",n.insertBefore(i,e),i.appendChild(e);const r=document.createElement("div");r.className="scroll-hint",r.textContent=t,i.after(r)}const o=()=>{const r=e.scrollWidth-e.clientWidth;i.classList.toggle("can-scroll",r>1),i.classList.toggle("more-right",r>1&&e.scrollLeft<r-1),i.classList.toggle("more-left",e.scrollLeft>1);const m=r>1;m&&!e.hasAttribute("tabindex")?(e.tabIndex=0,e.setAttribute("role","region"),e.hasAttribute("aria-label")||e.setAttribute("aria-label",s),e.dataset.cueFocus="1"):!m&&e.dataset.cueFocus==="1"&&(e.removeAttribute("tabindex"),e.removeAttribute("role"),e.removeAttribute("aria-label"),delete e.dataset.cueFocus)};e.addEventListener("scroll",o,{passive:!0});const l=typeof ResizeObserver<"u"?new ResizeObserver(o):void 0;l?.observe(e),e.firstElementChild&&l?.observe(e.firstElementChild),C.set(e,l?{update:o,observer:l}:{update:o}),o()}async function W(e){try{return await navigator.clipboard.writeText(e),!0}catch{return!1}}function J(e,t){const s=document.createElement("div");s.className="actions top result-actions";const a=document.createElement("button");a.type="button",a.className="btn-sm",a.textContent=t.label??"Copy as Markdown",a.dataset.copyMarkdown="1";const n=document.createElement("textarea");n.readOnly=!0,n.hidden=!0,n.rows=8,n.className="copy-fallback",n.setAttribute("aria-label","Markdown text to copy by hand");const i=document.createElement("span");i.className="sub copy-note",i.setAttribute("role","status");const o=(l,r)=>{t.onStatus?t.onStatus(l,r):i.textContent=l};return a.addEventListener("click",()=>{(async()=>{const l=await t.getMarkdown();if(!l){o("Nothing to copy yet.","err");return}if(await W(l)){n.hidden=!0,o("Copied as Markdown.","");return}n.hidden=!1,n.value=l,n.select(),o("The host blocked the clipboard; the text is selected below, copy it by hand.","err")})()}),s.append(a,i),e.prepend(n),e.prepend(s),{bar:s,button:a,setEnabled:l=>{a.disabled=!l}}}const q=e=>String(e??"").replace(/\|/g,"\\|").replace(/\r?\n/g," ");function V(e,t){const s=`| ${e.map(q).join(" | ")} |`,a=`| ${e.map(()=>"---").join(" | ")} |`;return[s,a,...t.map(n=>`| ${n.map(q).join(" | ")} |`)].join(`
+`)}function G(e){const t=e.relationships,s=[`# ${e.displayName} (${e.logicalName})`,"",`- Entity set: ${e.entitySetName}`,`- Ownership: ${e.ownershipType}${e.isCustomEntity?", custom table":""}`,`- Auditing: ${e.isAuditEnabled?"on":"off"}`,`- Relationships: ${t.oneToMany} one-to-many, ${t.manyToOne} many-to-one, ${t.manyToMany} many-to-many`,"",`## Columns (${e.columns.length})`,"",V(["Logical name","Display name","Type","Required","Target"],e.columns.map(a=>[a.logicalName,a.displayName,a.dataType,a.isRequired?"Yes":"",a.lookupTarget??""]))];return e.alternateKeys.length&&s.push("","## Alternate keys","",...e.alternateKeys.map(a=>`- ${a.name}: ${a.keyAttributes.join(", ")}`)),s.join(`
+`)}const X=[{logicalName:"account",displayName:"Account",entitySetName:"accounts",isCustomEntity:!1,ownershipType:"UserOwned"},{logicalName:"contact",displayName:"Contact",entitySetName:"contacts",isCustomEntity:!1,ownershipType:"UserOwned"},{logicalName:"lead",displayName:"Lead",entitySetName:"leads",isCustomEntity:!1,ownershipType:"UserOwned"},{logicalName:"opportunity",displayName:"Opportunity",entitySetName:"opportunities",isCustomEntity:!1,ownershipType:"UserOwned"},{logicalName:"systemuser",displayName:"User",entitySetName:"systemusers",isCustomEntity:!1,ownershipType:"OrganizationOwned"},{logicalName:"new_order",displayName:"Order (Custom)",entitySetName:"new_orders",isCustomEntity:!0,ownershipType:"UserOwned"}],S={account:{logicalName:"account",displayName:"Account",entitySetName:"accounts",ownershipType:"UserOwned",isAuditEnabled:!0,isCustomEntity:!1,columns:[{logicalName:"accountid",displayName:"Account",dataType:"Uniqueidentifier",isRequired:!1,lookupTarget:null},{logicalName:"name",displayName:"Account Name",dataType:"String",isRequired:!0,lookupTarget:null},{logicalName:"accountnumber",displayName:"Account Number",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"primarycontactid",displayName:"Primary Contact",dataType:"Lookup",isRequired:!1,lookupTarget:"contact"},{logicalName:"websiteurl",displayName:"Website",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"telephone1",displayName:"Main Phone",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"emailaddress1",displayName:"Email",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"revenue",displayName:"Annual Revenue",dataType:"Money",isRequired:!1,lookupTarget:null},{logicalName:"numberofemployees",displayName:"Employees",dataType:"Integer",isRequired:!1,lookupTarget:null},{logicalName:"industrycode",displayName:"Industry",dataType:"Picklist",isRequired:!1,lookupTarget:null},{logicalName:"ownerid",displayName:"Owner",dataType:"Owner",isRequired:!0,lookupTarget:"systemuser,team"},{logicalName:"statecode",displayName:"Status",dataType:"State",isRequired:!0,lookupTarget:null}],relationships:{oneToMany:48,manyToOne:12,manyToMany:4},alternateKeys:[{name:"AccountNumber_AK",keyAttributes:["accountnumber"]}]},contact:{logicalName:"contact",displayName:"Contact",entitySetName:"contacts",ownershipType:"UserOwned",isAuditEnabled:!0,isCustomEntity:!1,columns:[{logicalName:"contactid",displayName:"Contact",dataType:"Uniqueidentifier",isRequired:!1,lookupTarget:null},{logicalName:"fullname",displayName:"Full Name",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"firstname",displayName:"First Name",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"lastname",displayName:"Last Name",dataType:"String",isRequired:!0,lookupTarget:null},{logicalName:"emailaddress1",displayName:"Email",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"telephone1",displayName:"Business Phone",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"parentcustomerid",displayName:"Company Name",dataType:"Customer",isRequired:!1,lookupTarget:"account"},{logicalName:"ownerid",displayName:"Owner",dataType:"Owner",isRequired:!0,lookupTarget:"systemuser,team"},{logicalName:"statecode",displayName:"Status",dataType:"State",isRequired:!0,lookupTarget:null}],relationships:{oneToMany:22,manyToOne:8,manyToMany:2},alternateKeys:[]},lead:{logicalName:"lead",displayName:"Lead",entitySetName:"leads",ownershipType:"UserOwned",isAuditEnabled:!1,isCustomEntity:!1,columns:[{logicalName:"leadid",displayName:"Lead",dataType:"Uniqueidentifier",isRequired:!1,lookupTarget:null},{logicalName:"fullname",displayName:"Name",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"emailaddress1",displayName:"Email",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"telephone1",displayName:"Business Phone",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"companyname",displayName:"Company",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"subject",displayName:"Topic",dataType:"String",isRequired:!0,lookupTarget:null},{logicalName:"leadqualitycode",displayName:"Rating",dataType:"Picklist",isRequired:!1,lookupTarget:null},{logicalName:"statecode",displayName:"Status",dataType:"State",isRequired:!0,lookupTarget:null}],relationships:{oneToMany:14,manyToOne:5,manyToMany:1},alternateKeys:[]},opportunity:{logicalName:"opportunity",displayName:"Opportunity",entitySetName:"opportunities",ownershipType:"UserOwned",isAuditEnabled:!0,isCustomEntity:!1,columns:[{logicalName:"opportunityid",displayName:"Opportunity",dataType:"Uniqueidentifier",isRequired:!1,lookupTarget:null},{logicalName:"name",displayName:"Topic",dataType:"String",isRequired:!0,lookupTarget:null},{logicalName:"customerid",displayName:"Account",dataType:"Customer",isRequired:!1,lookupTarget:"account,contact"},{logicalName:"estimatedvalue",displayName:"Est. Revenue",dataType:"Money",isRequired:!1,lookupTarget:null},{logicalName:"closeprobability",displayName:"Probability",dataType:"Integer",isRequired:!1,lookupTarget:null},{logicalName:"estimatedclosedate",displayName:"Est. Close Date",dataType:"DateTime",isRequired:!1,lookupTarget:null},{logicalName:"ownerid",displayName:"Owner",dataType:"Owner",isRequired:!0,lookupTarget:"systemuser,team"},{logicalName:"statecode",displayName:"Status",dataType:"State",isRequired:!0,lookupTarget:null}],relationships:{oneToMany:18,manyToOne:6,manyToMany:3},alternateKeys:[]},systemuser:{logicalName:"systemuser",displayName:"User",entitySetName:"systemusers",ownershipType:"OrganizationOwned",isAuditEnabled:!1,isCustomEntity:!1,columns:[{logicalName:"systemuserid",displayName:"User",dataType:"Uniqueidentifier",isRequired:!1,lookupTarget:null},{logicalName:"fullname",displayName:"Full Name",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"domainname",displayName:"User Name",dataType:"String",isRequired:!0,lookupTarget:null},{logicalName:"internalemailaddress",displayName:"Primary Email",dataType:"String",isRequired:!1,lookupTarget:null},{logicalName:"isdisabled",displayName:"Status",dataType:"Boolean",isRequired:!1,lookupTarget:null}],relationships:{oneToMany:60,manyToOne:2,manyToMany:5},alternateKeys:[{name:"UserDomain_AK",keyAttributes:["domainname"]}]},new_order:{logicalName:"new_order",displayName:"Order (Custom)",entitySetName:"new_orders",ownershipType:"UserOwned",isAuditEnabled:!0,isCustomEntity:!0,columns:[{logicalName:"new_orderid",displayName:"Order",dataType:"Uniqueidentifier",isRequired:!1,lookupTarget:null},{logicalName:"new_name",displayName:"Order Name",dataType:"String",isRequired:!0,lookupTarget:null},{logicalName:"new_accountid",displayName:"Account",dataType:"Lookup",isRequired:!0,lookupTarget:"account"},{logicalName:"new_totalamount",displayName:"Total Amount",dataType:"Money",isRequired:!1,lookupTarget:null},{logicalName:"new_orderdate",displayName:"Order Date",dataType:"DateTime",isRequired:!1,lookupTarget:null},{logicalName:"statecode",displayName:"Status",dataType:"State",isRequired:!0,lookupTarget:null}],relationships:{oneToMany:2,manyToOne:3,manyToMany:0},alternateKeys:[]}};function R(e,t){if(e==="dataverse_schema_explorer_list_tables")return{content:[{type:"text",text:JSON.stringify({tables:X})}]};if(e==="dataverse_schema_explorer_get_entity"){const s=S[t.logicalName??"account"]??S.account;return{content:[{type:"text",text:JSON.stringify(s)}]}}return{content:[{type:"text",text:"{}"}]}}const M=new K({name:"Dataverse Schema Explorer",version:"1.0.0"},{toolTimeoutMs:6e4}),O=document.getElementById("statusBar"),Y=document.getElementById("statusText"),$=document.getElementById("previewBadge"),Q=document.getElementById("tableCount"),v=document.getElementById("tableSearch"),E=document.getElementById("customOnlyToggle"),h=document.getElementById("tableList"),L=document.getElementById("entityEmpty"),N=document.getElementById("skeletonLoader"),b=document.getElementById("entityCard");let T=[],x=null,w=!1,p=null,g=!1;const B=J(document.getElementById("resultTools"),{getMarkdown:()=>p?G(p):null,onStatus:(e,t)=>u(e,t==="err"?"error":"success")});B.bar.hidden=!0;const A=25;function u(e,t="normal"){Y.textContent=e,O.classList.toggle("error",t==="error"),O.classList.toggle("success",t==="success")}function Z(e){return!!(e&&typeof e=="object"&&e?.code===-32601)}async function I(e,t={}){if(w)return R(e,t);try{return await M.callServerTool({name:e,arguments:t})}catch(s){if(Z(s))return w=!0,$.classList.add("visible"),u("No MCP bridge: sample data.","normal"),R(e,t);throw s}}function _(e){const t=e?.content;if(Array.isArray(t)&&t[0]?.text)try{return JSON.parse(t[0].text)}catch{return null}return null}async function ee(){u("Loading tables…");try{const e=await I("dataverse_schema_explorer_list_tables");T=_(e)?.tables??[],u(`Loaded ${T.length} tables.`,"success")}catch(e){u(`Failed to load tables: ${e.message}`,"error"),T=[]}f()}function te(){const e=v.value.trim().toLowerCase(),t=E.checked;return T.filter(s=>!(t&&!s.isCustomEntity||e&&!s.logicalName.includes(e)&&!s.displayName.toLowerCase().includes(e)))}function f(){const e=te();if(Q.textContent=String(e.length),e.length===0){h.innerHTML='<div class="empty-state">No tables found.<br/><button class="clear-btn" id="clearSearchBtn">Clear filter</button></div>',document.getElementById("clearSearchBtn")?.addEventListener("click",()=>{v.value="",E.checked=!1,f()});return}const t=document.createDocumentFragment();for(const s of e){const a=document.createElement("div");a.className="table-row"+(s.logicalName===x?" active":""),a.dataset.logicalName=s.logicalName,a.innerHTML=`
+      <div class="table-row-top">
+        <span class="table-display-name">${c(s.displayName)}</span>
+        ${s.isCustomEntity?'<span class="badge">Custom</span>':""}
+      </div>
+      <span class="table-logical-name">${c(s.logicalName)}</span>
+    `,H(a),a.addEventListener("click",()=>ae(s.logicalName)),t.appendChild(a)}h.innerHTML="",h.appendChild(t)}function ae(e){x=e,z(h,"logicalName",f),se(e)}async function se(e){L.style.display="none",b.classList.remove("visible"),document.getElementById("resultTools").hidden=!0,N.classList.add("visible"),g=!1,u(`Loading schema for ${e}…`);try{const t=await I("dataverse_schema_explorer_get_entity",{logicalName:e});if(p=_(t),!p)throw new Error("Empty response");ne(p),u(`Loaded ${e} — ${p.columns.length} columns`,"success")}catch(t){N.classList.remove("visible"),L.style.display="flex",u(`Error: ${t.message}`,"error")}}function ne(e){N.classList.remove("visible"),document.getElementById("resultTools").hidden=!1,B.bar.hidden=!1,b.classList.add("visible");const t=e.isAuditEnabled?'<span class="badge">Audit on</span>':'<span class="badge badge-na">Audit off</span>',s=e.isCustomEntity?'<span class="badge">Custom</span>':"";b.innerHTML=`
+    <div class="entity-header">
+      <div class="entity-display-name">${c(e.displayName)}</div>
+      <div class="entity-logical-name">${c(e.logicalName)} · ${c(e.entitySetName)}</div>
+      <div class="entity-badges">
+        <span class="badge">${c(e.ownershipType)}</span>
+        ${t}
+        ${s}
+      </div>
+    </div>
+
+    <div class="section" id="colSection">
+      <div class="section-header">
+        <span class="section-title">Columns</span>
+        <div class="section-tools">
+          <label class="check-chip">
+            <input type="checkbox" id="reqOnlyToggle" /> Required only
+          </label>
+          <input class="col-search" id="colSearch" type="search" placeholder="Filter columns…" autocomplete="off" />
+          <span class="section-count" id="colCount"></span>
+        </div>
+      </div>
+      <div id="colTableWrap"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Relationships</span>
+      </div>
+      <div class="rel-badges">
+        <span class="badge">1 : N <b>${e.relationships.oneToMany}</b></span>
+        <span class="badge">N : 1 <b>${e.relationships.manyToOne}</b></span>
+        <span class="badge">N : N <b>${e.relationships.manyToMany}</b></span>
+      </div>
+    </div>
+
+    ${e.alternateKeys.length>0?`
+    <div class="section">
+      <div class="section-header"><span class="section-title">Alternate Keys</span></div>
+      <div class="key-list">
+        ${e.alternateKeys.map(a=>`
+          <div class="key-item">
+            <div class="key-name">${c(a.name)}</div>
+            <div class="key-attrs">${a.keyAttributes.map(c).join(", ")}</div>
+          </div>`).join("")}
+      </div>
+    </div>`:""}
+  `,k(e.columns,!1,""),ie(e.columns)}function k(e,t,s){const a=document.getElementById("colTableWrap"),n=document.getElementById("colCount");if(!a||!n)return;const i=s.trim().toLowerCase(),o=e.filter(d=>!(t&&!d.isRequired||i&&!d.logicalName.includes(i)&&!d.displayName.toLowerCase().includes(i))),l=g?o:o.slice(0,A),r=!g&&o.length>A;n.textContent=`${o.length} of ${e.length}`;const m=l.map(d=>`<tr>
+      <td class="td-mono" data-label="Logical name">${c(d.logicalName)}</td>
+      <td data-label="Display name">${c(d.displayName)}</td>
+      <td class="td-type" data-label="Type">${c(d.dataType)}</td>
+      <td data-label="Required">${d.isRequired?'<span class="badge">Required</span>':""}</td>
+      <td class="td-lookup" data-label="Lookup">${d.lookupTarget?c(d.lookupTarget):""}</td>
+    </tr>`).join(""),y=r?`<tr class="show-all-row"><td colspan="5"><button class="show-all-btn" id="showAllBtn">Show all ${o.length} columns</button></td></tr>`:"";a.innerHTML=`
+    <table class="data-table">
+      <thead><tr>
+        <th>Logical Name</th><th>Display Name</th><th>Type</th><th>Required</th><th>Lookup</th>
+      </tr></thead>
+      <tbody>${m}${y}</tbody>
+    </table>`,D(a),document.getElementById("showAllBtn")?.addEventListener("click",()=>{g=!0;const d=document.getElementById("reqOnlyToggle")?.checked??!1,U=document.getElementById("colSearch")?.value??"";p&&k(p.columns,d,U)})}function ie(e){const t=document.getElementById("reqOnlyToggle"),s=document.getElementById("colSearch"),a=()=>{g=!1,k(e,t?.checked??!1,s?.value??"")};t?.addEventListener("change",a),s?.addEventListener("input",a)}function c(e){return e.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}v.addEventListener("input",f);E.addEventListener("change",f);async function oe(){try{await M.connect()}catch{w=!0,$.classList.add("visible"),u("No MCP bridge: sample data.","normal")}await ee()}oe();</script>
+    <style rel="stylesheet" crossorigin>:root{color-scheme:dark;--bg: #0b0d11;--bg-soft: #12151b;--bg-mute: #181c24;--divider: #242932;--rule: rgba(236, 231, 218, .13);--text-1: #ece7da;--text-2: #a8a699;--text-3: #86857b;--brand: #cdae6d;--brand-soft: rgba(205, 174, 109, .14);--brand-text: #cdae6d;--control-border: #636a7a;--on-brand: #16181d;--ok: #7fb49f;--warn: #e0a458;--fail: #e0826c;--fail-soft: rgba(224, 130, 108, .12);--caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5l3.5 3.5 3.5-3.5' fill='none' stroke='%23a8a699' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--font-display: "Newsreader", "Iowan Old Style", Georgia, serif;--font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;--font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;--sp-1: 4px;--sp-2: 8px;--sp-3: 12px;--sp-4: 16px;--sp-5: 24px;--sp-6: 32px;--pad: 20px;--radius: 8px;--radius-code: 6px;--ease: .15s ease}:root[data-theme=light]{color-scheme:light;--bg: #f6f2e9;--bg-soft: #efe9dc;--bg-mute: #e7e0d0;--divider: #d8d0bd;--rule: rgba(22, 24, 29, .14);--text-1: #16181d;--text-2: #4d4f56;--text-3: #62615b;--brand: #8a6a2b;--brand-soft: rgba(138, 106, 43, .12);--brand-text: #735820;--control-border: #857e70;--on-brand: #fffaf0;--ok: #2f5d50;--warn: #844c0e;--fail: #8a3b2a;--fail-soft: rgba(138, 59, 42, .1);--caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5l3.5 3.5 3.5-3.5' fill='none' stroke='%234d4f56' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--bg: #f6f2e9;--bg-soft: #efe9dc;--bg-mute: #e7e0d0;--divider: #d8d0bd;--rule: rgba(22, 24, 29, .14);--text-1: #16181d;--text-2: #4d4f56;--text-3: #62615b;--brand: #8a6a2b;--brand-soft: rgba(138, 106, 43, .12);--brand-text: #735820;--control-border: #857e70;--on-brand: #fffaf0;--ok: #2f5d50;--warn: #844c0e;--fail: #8a3b2a;--fail-soft: rgba(138, 59, 42, .1);--caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5l3.5 3.5 3.5-3.5' fill='none' stroke='%234d4f56' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}@media(max-width:480px){:root{--pad: 16px}}*,*:before,*:after{box-sizing:border-box}:where(html,body){margin:0}:where(body){background:var(--bg);color:var(--text-1);font-family:var(--font-body);font-size:14px;line-height:1.55}:where(h1){margin:0;font-family:var(--font-display);font-size:22px;font-weight:400;line-height:1.25}:where(h1 em,h1 .accent,.title-accent){font-style:italic;color:var(--brand-text)}:where(h2,h3){margin:0;font-size:15px;font-weight:500}:where(p){margin:0}:where(a){color:var(--brand-text);text-decoration:underline;text-underline-offset:2px}:where(code,pre,kbd,samp){font-family:var(--font-mono);font-size:12px}:where(pre){margin:0;padding:var(--sp-2) var(--sp-3);background:var(--bg-soft);border:1px solid var(--rule);border-radius:var(--radius-code);overflow:auto}:where(hr){border:0;border-top:1px solid var(--rule)}.sub,.secondary{font-size:13px;color:var(--text-2)}.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-3)}.label,.mono-label{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}.num,:where(td.num,th.num){font-variant-numeric:tabular-nums;text-align:right}:where(table,.tnum){font-variant-numeric:tabular-nums}[hidden],.hidden{display:none!important}:where(input,select,textarea){min-height:32px;padding:6px 10px;font:inherit;font-size:13px;color:var(--text-1);background:var(--bg-soft);border:1px solid var(--control-border);border-radius:var(--radius);transition:border-color var(--ease),background-color var(--ease)}:where(textarea){font-family:var(--font-mono);font-size:12px;resize:vertical}:where(input,select,textarea)::placeholder{color:var(--text-3)}:where(input:hover,select:hover,textarea:hover){border-color:var(--text-2)}:where(input[type=checkbox],input[type=radio]){appearance:none;display:inline-grid;place-content:center;flex-shrink:0;width:18px;height:18px;min-height:0;padding:0;margin:0;border-radius:4px;cursor:pointer}:where(input[type=radio]){border-radius:50%}:where(input[type=checkbox]:checked,input[type=radio]:checked){background:var(--brand);border-color:var(--brand)}:where(input[type=checkbox]:checked):after{content:"";width:4px;height:9px;margin-top:-2px;border:solid var(--on-brand);border-width:0 2px 2px 0;transform:rotate(45deg)}:where(label){font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}:where(select option){background:var(--bg-soft);color:var(--text-1)}:where(select),.has-caret{appearance:none;padding-right:30px;background-image:var(--caret);background-repeat:no-repeat;background-position:right 10px center;background-size:12px 12px}.check-chip{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:32px;padding:4px 12px;font-family:var(--font-mono);font-size:12px;letter-spacing:.05em;text-transform:none;white-space:nowrap;color:var(--text-2);background:transparent;border:1px solid var(--control-border);border-radius:var(--radius);cursor:pointer;-webkit-user-select:none;user-select:none;transition:background-color var(--ease),border-color var(--ease),color var(--ease)}.check-chip:hover{border-color:var(--text-2);background:var(--bg-mute)}.check-chip:has(input:checked){color:var(--text-1);border-color:var(--brand);background:var(--brand-soft)}.check-chip:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}.check-chip input:focus-visible{outline:none}.check-chip:has(input:disabled){opacity:.5;cursor:not-allowed}.check-chip.check-chip-row{display:flex;width:100%;border-color:transparent;border-radius:0;background:transparent}.check-chip.check-chip-row:hover{background:var(--bg-mute);border-color:transparent}.check-chip.check-chip-row:has(input:checked){border-color:transparent;background:transparent;color:var(--text-1)}:where(button),.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:32px;padding:8px 14px;font:inherit;font-size:13px;font-weight:500;line-height:1.2;color:var(--text-1);background:transparent;border:1px solid var(--control-border);border-radius:var(--radius);cursor:pointer;transition:background-color var(--ease),border-color var(--ease),color var(--ease)}:where(button:hover:not(:disabled)),.btn:hover:not(:disabled){background:var(--bg-mute);border-color:var(--text-2)}:where(button:active:not(:disabled)),.btn:active:not(:disabled){background:var(--bg-soft)}:where(button:disabled),.btn:disabled{opacity:.5;cursor:not-allowed}.btn-primary,.btn-primary:hover:not(:disabled),.btn-primary:active:not(:disabled){background:var(--brand);color:var(--on-brand);border-color:var(--brand);font-weight:600}.btn-primary:hover:not(:disabled){filter:brightness(1.08)}.btn-danger,.btn-danger:hover:not(:disabled),.btn-danger:active:not(:disabled){background:var(--fail);color:var(--bg);border-color:var(--fail);font-weight:600}.btn-secondary{color:var(--text-1);background:transparent;border:1px solid var(--control-border)}.btn-sm{min-height:32px;padding:4px 10px;font-size:12px}.btn-link,:where(button.link){min-height:0;padding:0;color:var(--brand-text);background:none;border:0;text-decoration:underline;text-underline-offset:2px}.btn-link:hover:not(:disabled){background:none;border:0}:focus{outline:none}:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible,.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}.chip,:where(button.chip){display:inline-flex;align-items:center;gap:var(--sp-1);min-height:32px;padding:4px 12px;font-family:var(--font-mono);font-size:12px;letter-spacing:.05em;color:var(--text-2);background:transparent;border:1px solid var(--control-border);border-radius:var(--radius)}.chip.on,.chip.active,.chip[aria-pressed=true]{color:var(--text-1);border-color:var(--brand);background:var(--brand-soft)}.tint,.list-item.active,.table-row.active,.chip.on,.chip.active,.chip[aria-pressed=true],.check-chip:has(input:checked),td.differs-cell,.row-error,[aria-selected=true]:not(.tab),[aria-current=true]{--text-3: var(--text-2)}.dg{display:inline-grid;place-items:center;width:20px;height:20px;font-family:var(--font-mono);font-size:11px;font-weight:600;line-height:1;color:var(--text-1);border:1.5px solid var(--text-1);background:transparent}.dg-n{color:var(--text-3);border:1.5px dashed var(--text-3);border-radius:4px;font-weight:400}.dg-b{border-radius:50%}.dg-l{border-radius:4px}.dg-d{border-radius:4px;border-style:double;border-width:4px;line-height:0}.dg-g{border-radius:4px;background:var(--text-1);color:var(--bg)}.scroll-cue{position:relative}.scroll-cue>:first-child{position:relative}.scroll-cue:before,.scroll-cue:after{content:"";position:absolute;top:1px;bottom:1px;width:28px;pointer-events:none;opacity:0;transition:opacity var(--ease);z-index:3}.scroll-cue:before{left:1px;background:linear-gradient(to right,var(--bg),transparent);border-radius:var(--radius) 0 0 var(--radius)}.scroll-cue:after{right:1px;background:linear-gradient(to left,var(--bg),transparent);border-radius:0 var(--radius) var(--radius) 0}.scroll-cue.more-left:before,.scroll-cue.more-right:after{opacity:1}.scroll-hint{display:none;margin-top:var(--sp-1);font-family:var(--font-mono);font-size:12px;letter-spacing:.05em;color:var(--text-2)}.scroll-cue.can-scroll+.scroll-hint{display:block}.badge,.status-label{display:inline-block;align-self:flex-start;justify-self:start;width:max-content;max-width:100%;padding:1px 8px;font-family:var(--font-mono);font-size:12px;line-height:1.5;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:var(--text-2);border:1px solid var(--control-border);border-radius:var(--radius-code)}.badge-ok,.badge.ok,.badge.pass,.badge.PASS{color:var(--ok);border-color:var(--ok)}.badge-warn,.badge.warn,.badge.WARN{color:var(--warn);border-color:var(--warn)}.badge-error,.badge-fail,.badge.fail,.badge.FAIL{color:var(--fail);border-color:var(--fail)}.badge-na,.badge.na,.badge.NA{color:var(--text-2);border-style:dashed}.badge-brand{color:var(--brand-text);border-color:var(--brand-text)}.badge-pending,.badge.PENDING{color:var(--text-2);border-style:dotted}.badge-strong,.badge-running,.badge.RUNNING{color:var(--text-1);border-color:var(--text-2)}.copy-fallback{width:100%;margin:0 0 var(--sp-3);font-family:var(--font-mono);font-size:12px}.badge b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-1)}.st-fail,.st-warn,.st-pass,.st-na{border-left:3px solid transparent}.st-fail{border-left-color:var(--fail)}.st-warn{border-left-color:var(--warn)}.disclosure>summary{display:flex}.disclosure>summary,.disc{align-items:center;gap:var(--sp-2);cursor:pointer;list-style:none}.disc{display:inline-flex}.disclosure>summary::-webkit-details-marker{display:none}.disclosure>summary,.disc{font-family:var(--font-body);font-size:13px;font-weight:500;letter-spacing:normal;text-transform:none}.disclosure>summary:before,.disc:before{content:"";flex-shrink:0;width:12px;height:12px;background-color:var(--text-2);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4 2l4 4-4 4' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px 12px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4 2l4 4-4 4' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px 12px no-repeat;transition:transform var(--ease)}.disclosure[open]>summary:before,.disc[aria-expanded=true]:before{transform:rotate(90deg)}.status-row{padding:var(--sp-2) var(--sp-3);background:var(--bg-soft);border:1px solid var(--rule);border-left:3px solid transparent;border-radius:var(--radius)}.status-row.fail{border-left-color:var(--fail)}.status-row.warn{border-left-color:var(--warn)}.status-row.ok{border-left-color:transparent}.status-row.na{border-left-color:transparent;color:var(--text-2)}:where(table){width:100%;border-collapse:collapse}:where(th){padding:8px 12px;text-align:left;font-family:var(--font-mono);font-size:12px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--divider)}:where(td){padding:8px 12px;font-size:13px;border-bottom:1px solid var(--rule);vertical-align:middle}:where(tbody tr:hover){background:var(--bg-mute)}.state{padding:var(--sp-6) var(--sp-5);text-align:center;font-size:14px;color:var(--text-2)}.state-error{color:var(--fail);border-left:3px solid var(--fail);text-align:left;background:var(--fail-soft)}.app{padding:var(--pad);max-width:760px}.app.wide{max-width:none}.app-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--sp-1) var(--sp-4);margin-bottom:var(--sp-4)}.app-header>h1{grid-column:1}.app-header>.sub{grid-column:1;grid-row:2;margin:0}.app-header>.app-status{grid-column:2;grid-row:1 / span 2;justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--sp-2);max-width:46ch;font-size:12px;text-align:right;color:var(--text-2);overflow-wrap:anywhere}.app-status.error{color:var(--fail)}.app-status.success{color:var(--text-2)}.status-counts{font-family:var(--font-mono);font-size:12px;letter-spacing:.05em;font-variant-numeric:tabular-nums;color:var(--text-2)}.chip-group{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}@media(max-width:640px){.app-header{grid-template-columns:minmax(0,1fr)}.app-header>.app-status{grid-column:1;grid-row:auto;justify-self:start;justify-content:flex-start;max-width:none;text-align:left}}.tabs{display:flex;flex-shrink:0;overflow-x:auto;border-bottom:1px solid var(--divider)}.tab{min-height:36px;padding:8px 16px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--text-2);background:none;border:0;border-bottom:2px solid transparent;border-radius:0}.tab:hover:not(:disabled){color:var(--text-1);background:var(--bg-mute);border-bottom-color:transparent}.tab.active,.tab[aria-selected=true],.tab.active:hover:not(:disabled){color:var(--brand-text);border-bottom-color:var(--brand-text)}.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}:where(summary){cursor:pointer}@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}.app :has(.confirm-bar):not(.confirm-bar){display:contents}.confirm-bar{position:sticky;bottom:0;z-index:4;margin:0 0 var(--sp-4);padding:var(--sp-3);background:var(--bg-soft);border:1px solid var(--control-border);border-left:3px solid var(--brand);border-radius:var(--radius)}.confirm-bar.is-blocked{border-left-color:var(--fail)}.cb-strip{display:flex;flex-wrap:wrap;gap:2px var(--sp-3);margin-bottom:var(--sp-2);font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}.cb-strip .cb-mode{color:var(--text-1)}.cb-summary{margin:0 0 var(--sp-3);font-size:14px;color:var(--text-1);overflow-wrap:anywhere}.cb-block{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-3);padding:var(--sp-2) var(--sp-3);background:var(--fail-soft);border-left:3px solid var(--fail);border-radius:var(--radius);font-size:13px}.cb-unblock{color:var(--text-2)}.cb-block .btn{margin-left:auto}.cb-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}.cb-hint{margin:var(--sp-2) 0 0;font-size:13px;color:var(--text-2)}@media(max-width:480px){.cb-actions>button{flex:1 1 100%}}.outcome{margin:var(--sp-4) 0;padding:var(--sp-3);background:var(--bg-soft);border:1px solid var(--rule);border-left:3px solid var(--text-2);border-radius:var(--radius)}.outcome.partial{border-left-color:var(--warn)}.outcome.failed{border-left-color:var(--fail)}.oc-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);margin-bottom:var(--sp-2)}.oc-title{margin:0;font-size:15px;font-weight:500;overflow-wrap:anywhere}.oc-detail{margin:0 0 var(--sp-2);color:var(--text-2);overflow-wrap:anywhere}.oc-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px var(--sp-3);margin:0 0 var(--sp-3)}.oc-facts dt{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}.oc-facts dd{margin:0;font-family:var(--font-mono);font-size:12px;overflow-wrap:anywhere}.outcome .cb-actions{margin-top:var(--sp-3)}@media(max-width:480px){.oc-facts{grid-template-columns:1fr}.oc-facts dd{margin-bottom:var(--sp-1)}}.tiles,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--sp-2);margin-bottom:var(--sp-4)}.tile{padding:var(--sp-2) var(--sp-3);background:var(--bg-soft);border:1px solid var(--rule);border-left:3px solid transparent;border-radius:var(--radius)}.tile .k{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}.tile .v{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;word-break:break-word}.tile.warn,.tile.risk-medium{border-left-color:var(--warn)}.tile.fail,.tile.risk-high,.tile.risk-blocked{border-left-color:var(--fail)}.note{padding:var(--sp-2) var(--sp-3);margin-bottom:var(--sp-2);background:var(--bg-soft);border:1px solid var(--rule);border-left:3px solid var(--warn);border-radius:var(--radius)}.note.block{border-left-color:var(--fail)}.actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-4)}.actions.end{justify-content:flex-end}.actions.top{margin:0 0 var(--sp-3)}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--sp-2) var(--sp-3);align-items:end;margin:var(--sp-3) 0 var(--sp-4)}.form-grid label{display:flex;flex-direction:column;gap:var(--sp-1)}.msg,#status{margin-top:var(--sp-3);padding:var(--sp-2) var(--sp-3);background:var(--bg-soft);border:1px solid var(--rule);border-left:3px solid var(--ok);border-radius:var(--radius)}.msg.err,#status.err{border-left-color:var(--fail);color:var(--fail)}.msg.ok,#status.ok{border-left-color:var(--ok)}.meta{margin-top:var(--sp-1);font-size:12px;color:var(--text-2)}.hint{margin-top:var(--sp-1);font-size:13px;color:var(--text-2)}.section{margin-bottom:var(--sp-4)}.block-title{margin:var(--sp-4) 0 var(--sp-2)}details.group{margin-bottom:var(--sp-2);background:var(--bg-soft);border:1px solid var(--rule);border-radius:var(--radius)}details.group>summary{padding:var(--sp-2) var(--sp-3);font-weight:500;min-height:32px}.count{margin-left:auto;font-variant-numeric:tabular-nums}ul.plain{list-style:none;padding:0}:where(ul,ol,dl,dd,figure,blockquote){margin:0;padding:0}</style>
+  </head>
+  <body>
+    <main class="app wide">
+    <header class="app-header">
+      <h1>Schema <em>Explorer</em></h1>
+      <p class="sub">Browse tables, columns, relationships and alternate keys. Read-only.</p>
+      <div id="statusBar" class="app-status">
+        <span id="previewBadge" class="badge badge-brand badge-preview">Sample data</span>
+        <span id="statusText">Initializing…</span>
+      </div>
+    </header>
+
+    <section class="main">
+      <!-- Left pane -->
+      <aside class="left-pane">
+        <div class="left-pane-header">
+          <span class="left-pane-title">Tables</span>
+          <span id="tableCount" class="badge">0</span>
+        </div>
+        <div class="filter-row">
+          <input id="tableSearch" class="search-input" type="search" placeholder="Search tables…" autocomplete="off" />
+          <label class="check-chip">
+            <input id="customOnlyToggle" type="checkbox" />
+            Custom tables only
+          </label>
+        </div>
+        <div id="tableList" class="table-list"></div>
+      </aside>
+
+      <!-- Right pane -->
+      <section class="right-pane">
+        <div id="resultTools" hidden></div>
+        <div id="entityEmpty" class="entity-empty">
+          <div>Select a table to explore its schema</div>
+        </div>
+
+        <div id="skeletonLoader" class="skeleton">
+          <div class="skel-line" style="width:40%"></div>
+          <div class="skel-line" style="width:20%"></div>
+          <div class="skel-line" style="width:100%"></div>
+          <div class="skel-line" style="width:100%"></div>
+          <div class="skel-line" style="width:100%"></div>
+          <div class="skel-line" style="width:80%"></div>
+        </div>
+
+        <div id="entityCard" class="entity-card"></div>
+      </section>
+    </section>
+    </main>
+
+  </body>
+</html>
