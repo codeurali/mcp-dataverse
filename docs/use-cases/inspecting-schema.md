@@ -170,7 +170,7 @@ Returns 1:N, N:1, and N:N relationship definitions for a table.
 }
 ```
 
-Use the `SchemaName` as the `relationshipName` parameter in [`dataverse_associate`](managing-records.md#associating-nn-relationships) and `dataverse_disassociate`.
+Use the `SchemaName` as the `relationshipName` parameter in [`dataverse_associate`](managing-records.md#associating-n-n-relationships-—-dataverse-associate) and `dataverse_disassociate`.
 
 ---
 
@@ -211,7 +211,7 @@ Get option values for a specific column on a specific table:
 
 ## Alternate Keys — `dataverse_get_entity_key`
 
-Returns alternate key definitions for a table — needed for [`dataverse_upsert`](managing-records.md#upserting-with-alternate-keys).
+Returns alternate key definitions for a table — needed for [`dataverse_upsert`](managing-records.md#upserting-with-alternate-keys-—-dataverse-upsert).
 
 ```json
 {

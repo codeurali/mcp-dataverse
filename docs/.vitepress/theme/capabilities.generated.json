@@ -1,0 +1,396 @@
+{
+  "generatedBy": "scripts/docs-sync.ts (npm run docs:sync) -- do not edit",
+  "version": "0.8.0",
+  "resources": 4,
+  "prompts": 5,
+  "apps": [
+    {
+      "id": "table-browser",
+      "title": "Table browser",
+      "count": 3
+    },
+    {
+      "id": "fetchxml-workbench",
+      "title": "FetchXML workbench",
+      "count": 4
+    },
+    {
+      "id": "plugin-trace-viewer",
+      "title": "Plugin trace viewer",
+      "count": 2
+    },
+    {
+      "id": "schema-explorer",
+      "title": "Schema explorer",
+      "count": 3
+    },
+    {
+      "id": "rbac-inspector",
+      "title": "RBAC inspector",
+      "count": 7
+    }
+  ],
+  "totals": {
+    "tools": 111,
+    "core": 92,
+    "app": 19,
+    "categories": 29,
+    "readOnly": 69,
+    "writes": 42,
+    "destructive": 9,
+    "confirm": 14,
+    "destructiveNames": [
+      "dataverse_delete",
+      "dataverse_disassociate",
+      "dataverse_bulk_delete",
+      "dataverse_import_solution",
+      "dataverse_replace_role_privileges",
+      "dataverse_delete_file",
+      "dataverse_delete_attribute",
+      "dataverse_revoke_access",
+      "dataverse_merge_records"
+    ],
+    "confirmNames": [
+      "dataverse_update_entity",
+      "dataverse_delete",
+      "dataverse_disassociate",
+      "dataverse_create_environment_variable",
+      "dataverse_assign_role_to_user",
+      "dataverse_remove_role_from_user",
+      "dataverse_assign_role_to_team",
+      "dataverse_replace_role_privileges",
+      "dataverse_create_attribute",
+      "dataverse_update_attribute",
+      "dataverse_delete_attribute",
+      "dataverse_create_lookup_attribute",
+      "dataverse_merge_records",
+      "dataverse_set_table_icon"
+    ]
+  },
+  "categories": [
+    {
+      "id": "auth",
+      "title": "Auth",
+      "icon": "auth",
+      "count": 1,
+      "tools": [
+        "whoami"
+      ]
+    },
+    {
+      "id": "metadata",
+      "title": "Metadata",
+      "icon": "metadata",
+      "count": 9,
+      "tools": [
+        "list_tables",
+        "get_table_metadata",
+        "get_relationships",
+        "list_global_option_sets",
+        "get_option_set",
+        "get_entity_key",
+        "get_attribute_option_set",
+        "resolve_entity_name",
+        "update_entity"
+      ]
+    },
+    {
+      "id": "query",
+      "title": "Query",
+      "icon": "query",
+      "count": 3,
+      "tools": [
+        "query",
+        "execute_fetchxml",
+        "retrieve_multiple_with_paging"
+      ]
+    },
+    {
+      "id": "crud",
+      "title": "CRUD",
+      "icon": "crud",
+      "count": 6,
+      "tools": [
+        "get",
+        "create",
+        "update",
+        "delete",
+        "upsert",
+        "assign"
+      ]
+    },
+    {
+      "id": "relations",
+      "title": "Relations",
+      "icon": "relations",
+      "count": 4,
+      "tools": [
+        "associate",
+        "associate_bulk",
+        "disassociate",
+        "query_associations"
+      ]
+    },
+    {
+      "id": "actions",
+      "title": "Actions & Functions",
+      "icon": "actions",
+      "count": 6,
+      "tools": [
+        "execute_action",
+        "execute_function",
+        "execute_bound_action",
+        "execute_bound_function",
+        "list_dependencies",
+        "retrieve_dependencies_for_delete"
+      ]
+    },
+    {
+      "id": "batch",
+      "title": "Batch",
+      "icon": "batch",
+      "count": 1,
+      "tools": [
+        "batch_execute"
+      ]
+    },
+    {
+      "id": "bulk",
+      "title": "Bulk operations",
+      "icon": "bulk",
+      "count": 5,
+      "tools": [
+        "create_multiple",
+        "update_multiple",
+        "upsert_multiple",
+        "preview_bulk_delete",
+        "bulk_delete"
+      ]
+    },
+    {
+      "id": "tracking",
+      "title": "Change Tracking",
+      "icon": "tracking",
+      "count": 1,
+      "tools": [
+        "change_detection"
+      ]
+    },
+    {
+      "id": "solutions",
+      "title": "Solutions",
+      "icon": "solutions",
+      "count": 7,
+      "tools": [
+        "list_solutions",
+        "list_solution_components",
+        "export_solution",
+        "import_solution",
+        "get_async_operation",
+        "publish_customizations",
+        "create_sitemap"
+      ]
+    },
+    {
+      "id": "impersonation",
+      "title": "Impersonation",
+      "icon": "impersonation",
+      "count": 1,
+      "tools": [
+        "impersonate"
+      ]
+    },
+    {
+      "id": "customization",
+      "title": "Customization",
+      "icon": "customization",
+      "count": 4,
+      "tools": [
+        "list_custom_actions",
+        "list_plugin_steps",
+        "set_workflow_state",
+        "list_connection_references"
+      ]
+    },
+    {
+      "id": "environment",
+      "title": "Environment",
+      "icon": "environment",
+      "count": 4,
+      "tools": [
+        "get_environment_variable",
+        "set_environment_variable",
+        "create_environment_variable",
+        "environment_capabilities"
+      ]
+    },
+    {
+      "id": "trace",
+      "title": "Trace",
+      "icon": "trace",
+      "count": 2,
+      "tools": [
+        "get_plugin_trace_logs",
+        "get_workflow_trace_logs"
+      ]
+    },
+    {
+      "id": "search",
+      "title": "Search",
+      "icon": "search",
+      "count": 1,
+      "tools": [
+        "search"
+      ]
+    },
+    {
+      "id": "audit",
+      "title": "Audit",
+      "icon": "audit",
+      "count": 1,
+      "tools": [
+        "get_audit_log"
+      ]
+    },
+    {
+      "id": "quality",
+      "title": "Quality",
+      "icon": "quality",
+      "count": 1,
+      "tools": [
+        "detect_duplicates"
+      ]
+    },
+    {
+      "id": "annotations",
+      "title": "Annotations",
+      "icon": "annotations",
+      "count": 2,
+      "tools": [
+        "get_annotations",
+        "create_annotation"
+      ]
+    },
+    {
+      "id": "users",
+      "title": "Users",
+      "icon": "users",
+      "count": 2,
+      "tools": [
+        "list_users",
+        "get_user_roles"
+      ]
+    },
+    {
+      "id": "rbac",
+      "title": "RBAC",
+      "icon": "rbac",
+      "count": 7,
+      "tools": [
+        "list_roles",
+        "assign_role_to_user",
+        "remove_role_from_user",
+        "assign_role_to_team",
+        "get_role_privileges",
+        "add_role_privileges",
+        "replace_role_privileges"
+      ]
+    },
+    {
+      "id": "views",
+      "title": "Views",
+      "icon": "views",
+      "count": 1,
+      "tools": [
+        "list_views"
+      ]
+    },
+    {
+      "id": "files",
+      "title": "Files",
+      "icon": "files",
+      "count": 3,
+      "tools": [
+        "upload_file_column",
+        "download_file_column",
+        "delete_file"
+      ]
+    },
+    {
+      "id": "org",
+      "title": "Org",
+      "icon": "org",
+      "count": 2,
+      "tools": [
+        "list_business_units",
+        "list_teams"
+      ]
+    },
+    {
+      "id": "workflows",
+      "title": "Workflows & Guides",
+      "icon": "workflows",
+      "count": 4,
+      "tools": [
+        "list_workflows",
+        "get_workflow",
+        "list_guides",
+        "get_guide"
+      ]
+    },
+    {
+      "id": "assistance",
+      "title": "Assistance",
+      "icon": "assistance",
+      "count": 2,
+      "tools": [
+        "suggest_tools",
+        "list_tool_tags"
+      ]
+    },
+    {
+      "id": "attributes",
+      "title": "Attributes",
+      "icon": "attributes",
+      "count": 4,
+      "tools": [
+        "create_attribute",
+        "update_attribute",
+        "delete_attribute",
+        "create_lookup_attribute"
+      ]
+    },
+    {
+      "id": "schema",
+      "title": "Schema (write)",
+      "icon": "schema",
+      "count": 2,
+      "tools": [
+        "create_table",
+        "create_relationship"
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Record Access",
+      "icon": "access",
+      "count": 4,
+      "tools": [
+        "check_record_access",
+        "grant_access",
+        "revoke_access",
+        "merge_records"
+      ]
+    },
+    {
+      "id": "webresources",
+      "title": "Web Resources & Table Icons",
+      "icon": "files",
+      "count": 2,
+      "tools": [
+        "create_web_resource",
+        "set_table_icon"
+      ]
+    }
+  ]
+}

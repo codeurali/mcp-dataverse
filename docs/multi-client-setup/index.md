@@ -62,6 +62,7 @@ The config file (`~/.mcp-dataverse/config.json`) contains:
 | `MCP_CONFIG_PATH`    | `~/.mcp-dataverse/config.json` | Path to config file                            |
 | `REQUEST_TIMEOUT_MS` | `30000`                        | HTTP timeout in ms                             |
 | `MAX_RETRIES`        | `3`                            | Retry count on transient errors                |
+| `MCP_READ_ONLY`      | `false`                        | `true` exposes only read-only tools and refuses every write |
 
 ---
 
@@ -399,7 +400,7 @@ The server exposes:
 
 - `POST /mcp` — Send JSON-RPC messages (Streamable HTTP MCP endpoint)
 - `GET /mcp` — Open an SSE stream of server notifications
-- `GET /health` — Health check (`{"status":"ok","version":"...","tools":100}`)
+- `GET /health` — Health check (`{"status":"ok","version":"...","tools":<count>}`)
 
 ### Architecture
 

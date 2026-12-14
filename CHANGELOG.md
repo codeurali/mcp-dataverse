@@ -5,42 +5,48 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — [Semantic V
 
 ---
 
-## [0.8.0] - 2026-12-13
+## [0.8.0] - 2026-12-14
+
+Tool count: 100 -> 111 (92 core + 19 MCP App bridge tools); 69 of the 111 are read-only. The package now ships all six MCP App bundles in `dist/apps/`.
 
 ### Added
 
-- **`dataverse_delete_file`** -- New destructive tool that deletes the file stored in a Dataverse file or image column (`DELETE {entitySet}({id})/{column}`); the record is kept. It declares `readOnlyHint: false` / `destructiveHint: true`, so it is hidden and refused in read-only mode (`MCP_READ_ONLY=true`), carries the `DESTRUCTIVE_OP` guardrail warning, and is part of the `file_operations` guide. Tool count: 100 -> 101 (82 core + 19 app bridge).
-- **Read-only mode** — Set `MCP_READ_ONLY=true` (or `"readOnly": true` in `config.json`) to expose only tools that declare `readOnlyHint: true` (64 of 100) and refuse every other call with a `PERMISSIONS` error. Tools without annotations are treated as writes. The server logs how many tools are exposed at startup.
-- **MCP `structuredContent` + `outputSchema` on all 81 core tools** — Every tool result now carries machine-readable `structuredContent` (the `{summary, data, suggestions, warnings?, prerequisite?, errorCategory?}` envelope) alongside the text payload, and every core tool declares the shared envelope `outputSchema`. MCP clients can consume typed results instead of parsing `content[0].text`. The 19 MCP App bridge tools intentionally opt out (machine-facing JSON, not the agent envelope).
-- **Idle session eviction for HTTP transport** — Sessions are now tracked with last-activity timestamps and evicted after `MCP_HTTP_SESSION_TTL_MS` (default 30 min, `0` disables). Prevents unbounded growth of the per-session Server+transport map when clients vanish without closing.
-- **`MCP_HTTP_REQUIRE_AUTH=true` strict mode** — The HTTP server refuses to start with no inbound auth configured (no static secret, no Entra JWT). Opt-in guardrail for hosted deployments.
-- **Startup hardening warnings** — Loud stderr warnings when running unauthenticated, and when CORS is `*` while auth is enabled.
-- **`npm run docs:sync` / `npm run docs:check`** — Capability counts in README.md, package.json, server.json and CAPABILITIES.md are generated from the real tool registry (`src/tools/tool-modules.ts`, the single source of truth). `--check` mode fails when docs drift.
+- **Solution tools** -- `dataverse_list_solutions`, `dataverse_list_solution_components`, `dataverse_export_solution`, `dataverse_import_solution` and `dataverse_get_async_operation`. Export and import run as Dataverse asynchronous operations; follow them with `dataverse_get_async_operation`. Import is marked destructive. There are still no tools to add components to a solution, create patches or compare environments.
+- **Bulk data tools** -- `dataverse_create_multiple`, `dataverse_update_multiple` and `dataverse_upsert_multiple` (up to 1,000 records of one table per call, optional `bypassCustomLogic` that needs the `prvBypassCustomBusinessLogic` privilege and is off by default), and `dataverse_bulk_delete`, which submits a Dataverse BulkDelete job and refuses an unfiltered query unless `allowUnfiltered=true`.
+- **`dataverse_preview_bulk_delete` and the Action Review app** -- A read-only preview of `dataverse_bulk_delete` that counts the records the job would permanently delete, lists up to 10 sample records and shows the exact operation, without deleting anything. In hosts that support MCP Apps it opens the Action Review panel, where a human confirms or cancels. `dataverse_bulk_delete` now tells the agent to call the preview first.
+- **`dataverse_delete_file`** -- Deletes the file stored in a Dataverse file or image column (`DELETE {entitySet}({id})/{column}`); the record is kept. Marked destructive, so it is hidden and refused in read-only mode and carries the `DESTRUCTIVE_OP` guardrail warning.
+- **MCP Apps shipped in the package** -- The six app bundles (table browser, FetchXML workbench, plugin trace viewer, schema explorer, RBAC inspector and Action Review) are single-file HTML under `dist/apps/` and are part of the npm package. The 0.7.10 package did not contain them; CI now fails if one is missing or empty.
+- **Read-only mode** -- Set `MCP_READ_ONLY=true` (or `"readOnly": true` in `config.json`) to expose only tools that declare `readOnlyHint: true` (69 of 111) and refuse every other call with a `PERMISSIONS` error. Tools without annotations are treated as writes. The server logs how many tools are exposed at startup.
+- **Concurrency limiter and retries** -- In-flight Dataverse requests are capped by `maxConcurrentRequests` (`MCP_MAX_CONCURRENT_REQUESTS`, default 50, range 1-1000). Throttling and transient errors (429, 503, 504) are retried with exponential backoff, honouring `Retry-After`, up to `maxRetries` (default 3).
+- **Paged `dataverse_list_tables`** -- The tool returns one bounded page at a time (`top` 1-200, `skip`; the summary gives the next `skip`), with compact rows by default and `detailed=true` for richer fields, so a full environment (1,700+ tables) no longer floods the context.
+- **MCP `structuredContent`** -- Every core tool result carries the `{summary, data, suggestions, warnings?, prerequisite?, errorCategory?}` envelope as machine-readable `structuredContent` alongside the text payload. The 19 bridge tools opt out (machine-facing JSON).
+- **Idle session eviction for HTTP transport** -- Sessions are evicted after `MCP_HTTP_SESSION_TTL_MS` of inactivity (default 30 min, `0` disables), preventing unbounded growth when clients vanish without closing.
+- **`MCP_HTTP_REQUIRE_AUTH=true` strict mode** -- The HTTP server refuses to start with no inbound authentication configured (no static secret, no Entra JWT). Opt-in guardrail for hosted deployments.
+- **Startup hardening warnings** -- Loud stderr warnings when running unauthenticated, and when CORS is `*` while authentication is enabled.
+
+### Changed
+
+- **`tools/list` is about 44 % smaller** -- The shared `outputSchema` was identical on every core tool and described the envelope, not the data, so it is no longer attached by default. Set `MCP_OUTPUT_SCHEMA=true` to restore it (opt-in). `structuredContent` is unaffected.
+- **Clearer errors** -- Error messages are more explicit about the cause and the next step.
+- **Documentation** -- New "What's new in 0.8.0" and comparison pages, refreshed capability reference, security and getting-started pages; capability counts in the documentation are generated from the real tool registry and checked for drift.
 
 ### Fixed
 
-- **Six tools had no MCP annotations** — `dataverse_check_record_access` (read-only), `dataverse_grant_access`, `dataverse_revoke_access`, `dataverse_merge_records`, `dataverse_create_table` and `dataverse_create_relationship` now declare read-only/destructive/idempotent hints, so clients can ask for approval correctly and read-only mode can classify them. `dataverse_revoke_access` and `dataverse_merge_records` are marked destructive.
-- **Stale guardrail entry** — The `dataverse_delete_file` guardrail entry now refers to a real tool (see Added) instead of a non-existent one.
-- **`MCP_TRANSPORT` / `MCP_HTTP_PORT` env vars were silently ignored** — `parseTransportArgs()` only read CLI flags, so the documented README-style invocation (`MCP_TRANSPORT=http node dist/server.js`) started in stdio mode. Env vars now work; CLI flags still take precedence.
-- **Pre-existing `tsc --noEmit` error in `src/update.ts`** (`match[2]` possibly undefined).
+- **Six tools had no MCP annotations** -- `dataverse_check_record_access` (read-only), `dataverse_grant_access`, `dataverse_revoke_access`, `dataverse_merge_records`, `dataverse_create_table` and `dataverse_create_relationship` now declare read-only/destructive/idempotent hints, so clients can ask for approval correctly and read-only mode can classify them. `dataverse_revoke_access` and `dataverse_merge_records` are marked destructive.
+- **`MCP_TRANSPORT` / `MCP_HTTP_PORT` env vars were silently ignored** -- The documented invocation (`MCP_TRANSPORT=http node dist/server.js`) started in stdio mode. Environment variables now work; command-line flags still take precedence.
+- **Token cache** -- The token cache file is now written atomically (temporary file, then rename), and an unreadable or corrupt cache is handled by starting a fresh sign-in instead of failing.
+- **Stale guardrail entry** -- The `dataverse_delete_file` guardrail entry now refers to a real tool instead of a non-existent one.
 
 ### Security
 
-- **Salted key derivation for at-rest encryption (v2 blob format)** — The AES-256-GCM key now mixes a per-install 256-bit random salt (mode-0600 `~/.mcp-dataverse/.salt`) into derivation, replacing the purely deterministic machine+user seed that anyone with host knowledge could reproduce. v1 blobs still decrypt (transparent backward compatibility; MSAL cache auto-migrates on next write). Degrades gracefully to v1 when the salt file cannot be persisted.
-
-- **Dependency security updates** -- `npm audit --omit=dev` went from 14 vulnerabilities (2 critical, 9 high) to 0. `@azure/msal-node` 2.x -> 7.2.4 (uuid bounds-check advisory and the authorization-code parameter disclosure advisory), `@modelcontextprotocol/sdk` -> 1.32.2 (and with it `@hono/node-server`, `hono`, `body-parser`, `express-rate-limit`, `ip-address`, `cross-spawn`, `fast-uri`), `zod` 3 -> 4.
-- **Zod 4 migration** -- `z.literal(true, { errorMap })` became `{ message }`, `z.record(valueType)` became `z.record(z.string(), valueType)`, and record/GUID inputs use `z.guid()` instead of `z.string().uuid()`: Zod 4's `uuid()` enforces RFC version/variant bits and would reject some real Dataverse GUIDs, whereas `z.guid()` accepts any 8-4-4-4-12 hex GUID as before.
+- **Salted key derivation for at-rest encryption (v2 blob format)** -- The AES-256-GCM key now mixes a per-install 256-bit random salt (mode-0600 `~/.mcp-dataverse/.salt`) into derivation, replacing the purely deterministic machine+user seed that anyone with host knowledge could reproduce. v1 blobs still decrypt (the MSAL cache migrates on the next write). Degrades gracefully to v1 when the salt file cannot be persisted.
+- **Dependency security updates** -- `npm audit --omit=dev` went from 14 vulnerabilities (2 critical, 9 high) to 0. `@azure/msal-node` 2.x -> 7.2.4, `@modelcontextprotocol/sdk` -> 1.32.2 (and with it `@hono/node-server`, `hono`, `body-parser`, `express-rate-limit`, `ip-address`, `cross-spawn`, `fast-uri`), `zod` 3 -> 4.
+- **Zod 4 migration** -- Record and GUID inputs use `z.guid()` instead of `z.string().uuid()`: Zod 4's `uuid()` enforces RFC version/variant bits and would reject some real Dataverse GUIDs, whereas `z.guid()` accepts any 8-4-4-4-12 hex GUID as before.
+- **Publishing** -- npm releases are published through GitHub OIDC trusted publishing; no long-lived npm token is stored.
 
 ### Internal
 
-- **`src/tools/tool-registry.ts`** — `ToolDefinition.outputSchema`, `ToolResult.structuredContent`, `ToolModule.skipOutputSchema`, shared `STRUCTURED_OUTPUT_SCHEMA` auto-attached at registration.
-- **`src/tools/tool-modules.ts`** — New module: the tool-module catalogue + `buildFullRegistry()`, single source of truth consumed by `server.ts` and `scripts/docs-sync.ts`.
-- **`src/apps/app-registry.ts`** — New module: data-driven MCP App registry replacing ~200 lines of per-app boilerplate in `server.ts` (5× resource consts + 5× path resolvers + 5× read branches → one table + one loop). Adding app #6 is now one registry entry.
-- **Impersonation dispatch normalized** — `handleImpersonateTool` is registered through the standard `ToolHandler` signature (dispatch bound via closure); the `IMPERSONATE_NAMES` special case in the CallTool handler is gone.
-- **`src/server.ts`** — 574 → 255 lines.
-- **`src/http-server.ts`** — Session tracking (`lastSeen`), sweeper with `unref()`, strict-auth check, hygiene warnings; exported `resolveSessionTtlMs` / `isAuthRequired` for tests.
-- **`src/auth/crypto-utils.ts`** — Reworked as `createDiskCrypto(saltFile)` factory (unit-testable) with module-level convenience API preserved.
-- **Tests** — +34 unit tests (tool-registry, app-registry, transport, crypto-utils, structuredContent, http-server config): 741 → 775.
+- Tool modules are registered from a single catalogue that the server and the documentation generator both consume; MCP Apps are described by a data-driven registry; impersonation dispatch goes through the standard tool handler signature; the HTTP server tracks session activity with an unref'd sweeper.
 
 ---
 

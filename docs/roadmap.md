@@ -1,11 +1,11 @@
 ---
 title: Roadmap
-description: What MCP Dataverse has shipped, what is implemented but not yet released, and what is planned next.
+description: What MCP Dataverse has shipped, what is planned next, and what is not scheduled.
 ---
 
 # Roadmap
 
-MCP Dataverse follows semantic versioning. This page tracks what has shipped, what is merged but unreleased, and what is planned. Every item marked as released is in the [CHANGELOG](https://github.com/codeurali/mcp-dataverse/blob/master/CHANGELOG.md).
+MCP Dataverse follows semantic versioning. This page tracks what has shipped and what is planned; [What's new](/whats-new) describes the latest release in detail. Every item marked as released is in the [CHANGELOG](https://github.com/codeurali/mcp-dataverse/blob/master/CHANGELOG.md).
 
 ---
 
@@ -13,6 +13,7 @@ MCP Dataverse follows semantic versioning. This page tracks what has shipped, wh
 
 | Version | Date | Highlights | Status |
 | :------ | :--- | :--------- | :----- |
+| 0.8.0 | 2026-12-13 | Read-only mode (`MCP_READ_ONLY`), solution tools (list, components, export, import, async operation), bulk tools (`create_multiple`, `update_multiple`, `upsert_multiple`, `bulk_delete`), `dataverse_delete_file`, strict inbound auth and session eviction for HTTP, salted token-cache key, annotations on every tool, dependency audit clean, MCP App bundles in the package | <Status kind="done">Released</Status> |
 | 0.7.10 | 2026-10-13 | MCP Registry publication fix | <Status kind="done">Released</Status> |
 | 0.7.9 | 2026-10-10 | Startup crash fix on clean `npx` installs ([#5](https://github.com/codeurali/mcp-dataverse/issues/5)) | <Status kind="done">Released</Status> |
 | 0.7.7 | 2026-07-21 | `npx mcp-dataverse update` command | <Status kind="done">Released</Status> |
@@ -27,22 +28,6 @@ Also available today: FetchXML auto-pagination (`fetchAll=true` on `dataverse_ex
 
 ---
 
-## Implemented, not yet released
-
-These changes are merged on `master` and listed under *Unreleased* in the CHANGELOG.
-
-| Item | Status |
-| :--- | :----- |
-| **Read-only mode** (`MCP_READ_ONLY=true`): expose only the 64 read-only tools and refuse every other call | <Status kind="progress">Unreleased</Status> |
-| Annotations on the six tools that had none, so clients and read-only mode classify every tool | <Status kind="progress">Unreleased</Status> |
-| MCP `structuredContent` and `outputSchema` on all 81 core tools, so clients receive typed results instead of parsing text | <Status kind="progress">Unreleased</Status> |
-| Idle HTTP session eviction (`MCP_HTTP_SESSION_TTL_MS`, default 30 minutes) | <Status kind="progress">Unreleased</Status> |
-| `MCP_HTTP_REQUIRE_AUTH=true` strict mode: the HTTP server refuses to start without inbound authentication | <Status kind="progress">Unreleased</Status> |
-| Salted key derivation for at-rest encryption of cached credentials | <Status kind="progress">Unreleased</Status> |
-| `MCP_TRANSPORT` and `MCP_HTTP_PORT` environment variables honoured at startup | <Status kind="progress">Unreleased</Status> |
-
----
-
 ## Planned
 
 | Item | Status |
@@ -53,7 +38,7 @@ These changes are merged on `master` and listed under *Unreleased* in the CHANGE
 
 ## Under consideration
 
-Solution import and export (`ExportSolution`, `ImportSolution`) is not scheduled. The solution list and component tools were removed in 0.4.6 to keep application lifecycle management out of scope, and this item would reverse that decision.
+Not scheduled. Solution tooling beyond list, export and import (adding components to a solution, patches, comparing two environments) is not covered today. If you need it, say so in an [issue](https://github.com/codeurali/mcp-dataverse/issues).
 
 ---
 

@@ -21,4 +21,9 @@ jobs:
         run: node -e "const s = require('./server.json'); console.log('server.json OK:', s.name, s.version)"
       - name: Check dist entrypoint
         run: node --check dist/server.js && echo "dist/server.js syntax OK"
-
+      - name: Check MCP Apps are shipped in dist/
+        run: |
+          for d in table-browser fetchxml-workbench plugin-trace-viewer schema-explorer rbac-inspector action-review; do
+            test -s "dist/apps/$d/index.html" || { echo "::error::dist/apps/$d/index.html missing or empty"; exit 1; }
+          done
+          echo "dist/apps OK"

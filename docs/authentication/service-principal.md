@@ -85,13 +85,7 @@ $env:AZURE_CLIENT_SECRET = "<secret>"        # PowerShell
 npx mcp-dataverse doctor
 ```
 
-Expected:
-
-```
-✅ Config loaded — authMethod: client-credentials
-✅ Token acquired (client-credentials)
-✅ WhoAmI OK → UserId: … | Org: …
-```
+Each check prints a pass or fail line (configuration, token, `WhoAmI`), and the command exits non-zero when one fails.
 
 ---
 

@@ -9,6 +9,15 @@ An agent connected to Dataverse can read and change business data, so the useful
 
 **The short version.** MCP Dataverse holds no privileges of its own. Every call runs under a Microsoft Entra ID identity that you choose, and Dataverse security roles decide what is allowed. The guardrails reduce accidental damage. They are not a substitute for giving the identity only the access it needs.
 
+**A cautious way to start.** Use a sandbox environment and a dedicated identity with a minimal custom security role, switch on [read-only mode](#guardrails) (`MCP_READ_ONLY=true`) and let the agent investigate. Turn writes on only for the tasks that need them, and keep your client's approval prompts for write tools enabled.
+
+| Control | Setting | Effect |
+| :------ | :------ | :----- |
+| Read-only mode | `MCP_READ_ONLY=true` | Only the <!--sync:readOnly-->69<!--/sync--> read-only tools are exposed; every other call is refused |
+| Strict inbound auth | `MCP_HTTP_REQUIRE_AUTH=true` | The HTTP server refuses to start without a shared secret or Entra ID JWT validation |
+| Token cache encryption | automatic | AES-256-GCM, per-install salted key, file mode `0600` (see [credentials](#where-credentials-are-stored)) |
+| Destructive tools | automatic | <!--sync:destructive-->9<!--/sync--> tools declare `destructiveHint`; <!--sync:confirm-->14<!--/sync--> require `confirm: true` |
+
 ---
 
 ## Authentication with Microsoft Entra ID
@@ -49,9 +58,10 @@ In HTTP mode you choose how callers authenticate:
 
 Recommended settings for any shared deployment:
 
-- Set one of the two options above, and set `MCP_HTTP_REQUIRE_AUTH=true` so the server refuses to start without authentication.
+- Set one of the two options above, and set `MCP_HTTP_REQUIRE_AUTH=true` so the server refuses to start without authentication (it is off by default and only the exact value `true` enables it).
 - Set `MCP_HTTP_CORS_ORIGIN` to your application's origin.
-- Put TLS in front of the server.
+- Put TLS in front of the server; it speaks plain HTTP.
+- Idle sessions are dropped after 30 minutes by default (`MCP_HTTP_SESSION_TTL_MS`, `0` disables).
 
 Be aware of the defaults. With nothing configured, the HTTP server accepts every request, listens on all interfaces, and allows any CORS origin, and it logs a warning at startup. That is meant for local development.
 
@@ -75,16 +85,17 @@ The server adds no permissions. A missing privilege comes back as a `PERMISSIONS
 
 ## Guardrails
 
-Out of 100 tools, **64 are read-only**. The rest write, and six are marked destructive: `dataverse_delete`, `dataverse_disassociate`, `dataverse_replace_role_privileges`, `dataverse_delete_attribute`, `dataverse_revoke_access` and `dataverse_merge_records`.
+Out of <!--sync:tools-->111<!--/sync--> tools, **<!--sync:readOnly-->69<!--/sync--> are read-only**. The rest write, and <!--sync:destructive-->9<!--/sync--> are marked destructive: <!--sync:destructiveList-->`dataverse_delete`, `dataverse_disassociate`, `dataverse_bulk_delete`, `dataverse_import_solution`, `dataverse_replace_role_privileges`, `dataverse_delete_file`, `dataverse_delete_attribute`, `dataverse_revoke_access` and `dataverse_merge_records`<!--/sync-->.
 
 | Guardrail | What it does |
 | :-------- | :----------- |
-| **Explicit confirmation** | 14 tools require `confirm: true`: record and association deletion, role assignment and privilege changes, column creation, update and deletion, table updates, table icons, environment variable creation, and record merging. A missing or false value is rejected. |
-| **Read-only mode** | Set `MCP_READ_ONLY=true` (or `readOnly` in `config.json`) and the server exposes only the 64 read-only tools and refuses every other call. Tools without a read-only hint are treated as writes. Available from the next release. |
+| **Explicit confirmation** | <!--sync:confirm-->14<!--/sync--> tools require `confirm: true`: record and association deletion, role assignment and privilege changes, column creation, update and deletion, table updates, table icons, environment variable creation, and record merging. A missing or false value is rejected. |
+| **Read-only mode** | Set `MCP_READ_ONLY=true` (or `readOnly` in `config.json`) and the server exposes only the <!--sync:readOnly-->69<!--/sync--> read-only tools and refuses every other call with a `PERMISSIONS` error. Tools without a read-only hint are treated as writes. It relies on each tool's own annotation and does not limit what a read tool can read: use a read-only security role for that. |
 | **Tool annotations** | Every tool declares read-only, destructive, idempotent and open-world hints so clients can ask for approval. These are hints for the client; the server enforces them only in read-only mode. |
+| **Bulk delete guard** | `dataverse_bulk_delete` refuses a query with no condition (it would delete the whole table) unless you pass `allowUnfiltered=true`. It runs as a Dataverse job, so records deleted before a failure stay deleted. |
 | **Input validation** | Every call is validated with Zod. Table and relationship names are restricted to a safe identifier pattern, and OData string literals are escaped. |
 | **Query limits** | `top` is capped at 5,000. A query with no filter is limited to 50 rows by default. Paging stops at 50,000 records. |
-| **Batch limit** | A batch holds at most 1,000 operations. With `useChangeset`, the group is atomic. |
+| **Batch and bulk limits** | A batch holds at most 1,000 operations; with `useChangeset`, the group is atomic. The `*_multiple` tools take at most 1,000 records of one table and roll back as a whole on error. |
 | **Output limit** | Results above about 900 KB are replaced by a summary, to keep them within client limits. |
 | **Timeouts and retries** | 30 second request timeout. Throttling and transient errors (429, 503, 504) are retried with backoff, honouring `Retry-After`. |
 | **Typed errors** | Failures return a category (`PERMISSIONS`, `ENV_LIMITATION`, `SCHEMA_MISMATCH`, `NETWORK`, `VALIDATION`, `UNKNOWN`) and, when a prerequisite is missing, the steps to fix it, instead of a raw stack trace. |
@@ -96,8 +107,8 @@ Out of 100 tools, **64 are read-only**. The rest write, and six are marked destr
 
 Plan around these limits.
 
-- **There is no per-tool allowlist.** Outside read-only mode, all 100 tools are exposed. If an identity may delete records, the agent can ask to. Use read-only mode, limit the identity, or choose the tools your MCP client allows.
-- **`confirm` guards against model mistakes, not against a determined caller.** Anyone who can call the server can pass `confirm: true`. Batch requests, custom actions, record sharing (`grant_access`, `revoke_access`), `create_table` and `create_relationship` do not use `confirm`. A batch can contain deletes.
+- **There is no per-tool allowlist.** Outside read-only mode, all <!--sync:tools-->111<!--/sync--> tools are exposed. If an identity may delete records, the agent can ask to. Use read-only mode, limit the identity, or choose the tools your MCP client allows.
+- **`confirm` guards against model mistakes, not against a determined caller.** Anyone who can call the server can pass `confirm: true`. Batch requests, the bulk tools (including `bulk_delete`), solution import, `delete_file`, custom actions, record sharing (`grant_access`, `revoke_access`), `create_table` and `create_relationship` do not use `confirm`. A batch can contain deletes.
 - **Annotations are advisory** outside read-only mode: a client decides whether to act on them.
 - **Record content is passed to the model as returned.** Text stored in records, notes or audit logs can contain instructions aimed at an agent, and the server does not filter it. Treat agent output on untrusted data accordingly, and keep write approvals on in your client.
 - **Hosted mode shares one identity** among all callers, as described above.
@@ -109,7 +120,9 @@ Plan around these limits.
 ## Supply chain
 
 - Four direct runtime dependencies: the MCP SDK, MSAL, jose and Zod.
-- MIT license. Releases are published to npm and to the official MCP Registry from GitHub Actions, and every change is listed in the [CHANGELOG](https://github.com/codeurali/mcp-dataverse/blob/master/CHANGELOG.md). The source repository is private; the package on npm contains the compiled server.
+- MIT license on the published package. Releases go to npm and to the official MCP Registry through a GitHub Actions workflow, and every change is listed in the [CHANGELOG](https://github.com/codeurali/mcp-dataverse/blob/master/CHANGELOG.md).
+- The TypeScript source is not published. The public repository holds the compiled server, the documentation and the release workflows, so you cannot review the source; you can read the compiled package and the CHANGELOG, and the tool list and annotations are what any MCP client receives from the running server.
+- `npm audit --omit=dev` reported 0 vulnerabilities at the 0.8.0 build.
 
 ---
 

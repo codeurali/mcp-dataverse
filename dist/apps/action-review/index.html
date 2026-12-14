@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Action Review · Dataverse</title>
+  <style>
+    :root {
+      --bg:#0e1119; --bg-elevated:#151926; --text:#e6e9f0; --text-muted:#9aa3b5;
+      --border:#2a3042; --brand:#7b8fff; --danger:#ef4444; --danger-hover:#dc2626;
+      --warn:#fbbf24; --ok:#4ade80;
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg:#ffffff; --bg-elevated:#f3f4f8; --text:#1c2030; --text-muted:#5b6478;
+        --border:#d5d9e4; --brand:#3b4fd8; --danger:#c62828; --danger-hover:#a91f1f;
+        --warn:#9a6700; --ok:#1a7f37;
+        color-scheme: light;
+      }
+    }
+    * { box-sizing:border-box; margin:0; padding:0 }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg); color:var(--text); font-size:13px; line-height:1.45; padding:14px 16px }
+    h1 { font-size:15px; font-weight:600; margin-bottom:2px }
+    .sub { color:var(--text-muted); margin-bottom:12px }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin-bottom:12px }
+    .tile { background:var(--bg-elevated); border:1px solid var(--border); border-radius:6px; padding:8px 10px }
+    .tile .k { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted) }
+    .tile .v { font-size:16px; font-weight:600; word-break:break-word }
+    .tile .v.danger { color:var(--danger) }
+    .section { margin-bottom:12px }
+    .label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); margin-bottom:4px }
+    ul.plain { list-style:none }
+    ul.plain li { font-family:ui-monospace,Consolas,monospace; font-size:12px; padding:2px 0 }
+    table { width:100%; border-collapse:collapse; border:1px solid var(--border); border-radius:6px; overflow:hidden }
+    th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--border); font-size:12px }
+    th { background:var(--bg-elevated); color:var(--text-muted); font-weight:600 }
+    td.id { font-family:ui-monospace,Consolas,monospace; color:var(--text-muted) }
+    tr:last-child td { border-bottom:none }
+    .note { border:1px solid var(--border); border-left:3px solid var(--warn); border-radius:4px; padding:6px 10px; margin-bottom:6px; background:var(--bg-elevated) }
+    .note.block { border-left-color:var(--danger) }
+    .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:14px }
+    button { font:inherit; font-weight:600; border-radius:6px; padding:7px 14px; cursor:pointer; border:1px solid var(--border); background:var(--bg-elevated); color:var(--text) }
+    button:hover:not(:disabled) { border-color:var(--brand) }
+    button.danger { background:var(--danger); border-color:var(--danger); color:#fff }
+    button.danger:hover:not(:disabled) { background:var(--danger-hover); border-color:var(--danger-hover) }
+    button:disabled { opacity:.5; cursor:not-allowed }
+    button:focus-visible { outline:2px solid var(--brand); outline-offset:2px }
+    #status { margin-top:10px; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:var(--bg-elevated) }
+    #status.ok { border-color:var(--ok) }
+    #status.err { border-color:var(--danger) }
+    [hidden] { display:none !important }
+  </style>
+  <script type="module" crossorigin>(function(){const n=document.createElement("link").relList;if(n&&n.supports&&n.supports("modulepreload"))return;for(const o of document.querySelectorAll('link[rel="modulepreload"]'))r(o);new MutationObserver(o=>{for(const i of o)if(i.type==="childList")for(const a of i.addedNodes)a.tagName==="LINK"&&a.rel==="modulepreload"&&r(a)}).observe(document,{childList:!0,subtree:!0});function t(o){const i={};return o.integrity&&(i.integrity=o.integrity),o.referrerPolicy&&(i.referrerPolicy=o.referrerPolicy),o.crossOrigin==="use-credentials"?i.credentials="include":o.crossOrigin==="anonymous"?i.credentials="omit":i.credentials="same-origin",i}function r(o){if(o.ep)return;o.ep=!0;const i=t(o);fetch(o.href,i)}})();const E="2025-11-21";class ${constructor(n){this.appInfo=n,window.addEventListener("message",t=>this.onMessage(t))}appInfo;ontoolresult;nextId=1;pending=new Map;async connect(){await this.request("ui/initialize",{appInfo:this.appInfo,appCapabilities:{},protocolVersion:E},15e3),this.notify("ui/notifications/initialized",{}),this.autoResize()}async callServerTool(n){return await this.request("tools/call",n)}async sendMessage(n){if((await this.request("ui/message",{role:"user",content:[{type:"text",text:n}]},5e3)).isError===!0)throw new Error("The host refused the message")}requestTeardown(){this.notify("ui/notifications/request-teardown",{})}post(n){window.parent.postMessage({jsonrpc:"2.0",...n},"*")}notify(n,t){this.post({method:n,params:t})}request(n,t,r){const o=this.nextId++;return new Promise((i,a)=>{const N=r?setTimeout(()=>{this.pending.delete(o),a(new Error(`No answer from the host to ${n}`))},r):void 0;this.pending.set(o,{resolve:i,reject:a,timer:N}),this.post({id:o,method:n,params:t})})}onMessage(n){if(n.source!==window.parent)return;const t=n.data;if(!t||typeof t!="object"||t.jsonrpc!=="2.0")return;const r=t.id,o=t.method;if(typeof o=="string"){if(r===void 0){o==="ui/notifications/tool-result"&&this.ontoolresult?.(t.params);return}o==="ui/resource-teardown"||o==="ping"?this.post({id:r,result:{}}):this.post({id:r,error:{code:-32601,message:`Method not found: ${o}`}});return}if(typeof r!="number")return;const i=this.pending.get(r);if(!i)return;this.pending.delete(r),i.timer&&clearTimeout(i.timer);const a=t.error;a?i.reject(new Error(a.message??"Host error")):i.resolve(t.result??{})}autoResize(){if(typeof ResizeObserver>"u")return;const n=()=>this.notify("ui/notifications/size-changed",{width:Math.ceil(document.documentElement.getBoundingClientRect().width),height:Math.ceil(document.body.offsetHeight)});new ResizeObserver(n).observe(document.body),n()}}const k=["dataverse_bulk_delete"];function l(e){return typeof e=="object"&&e!==null&&!Array.isArray(e)}function b(e){if(l(e.structuredContent))return e.structuredContent;const n=e.content?.find(t=>typeof t.text=="string")?.text;if(!n)return null;try{const t=JSON.parse(n);return l(t)?t:null}catch{return null}}function O(e){if(e.isError)return{ok:!1,error:"The preview failed; nothing to review."};const n=b(e),t=n&&l(n.data)?n.data:null;if(!t)return{ok:!1,error:"The preview result has no review data."};const r=t.operation;if(!l(r)||typeof r.tool!="string"||!l(r.arguments))return{ok:!1,error:"The preview result has no operation to confirm."};if(!k.includes(r.tool))return{ok:!1,error:`The review panel is not allowed to run ${r.tool}.`};const o=t.countKind,i=Array.isArray(t.samples)?t.samples:[];return{ok:!0,data:{entity:String(t.entity??"unknown"),entitySetName:typeof t.entitySetName=="string"?t.entitySetName:null,count:typeof t.count=="number"?t.count:null,countKind:o==="exact"||o==="at_least"?o:"unknown",countNote:typeof t.countNote=="string"?t.countNote:null,samples:i.filter(l).map(a=>({id:String(a.id??""),name:a.name==null?null:String(a.name)})),filter:Array.isArray(t.filter)?t.filter.map(String):[],unfiltered:t.unfiltered===!0,blocked:t.blocked===!0,recoverable:String(t.recoverable??"environment default"),operation:{tool:r.tool,arguments:r.arguments},queryExpression:l(t.queryExpression)?t.queryExpression:{}}}}function w(e){return e.countKind==="exact"?String(e.count):e.countKind==="at_least"?`${e.count}+`:"unknown"}function S(e){return e.countKind==="exact"?`Delete ${e.count} record${e.count===1?"":"s"}`:e.countKind==="at_least"?`Delete ${e.count}+ records`:"Delete matching records"}function m(e,n,t){const r=`${n.operation.tool} on ${n.entity} (${w(n)} records)`;return e==="cancelled"?`Review decision: CANCELLED. I did not approve ${r}. Do not run it.`:e==="failed"?`Review decision: CONFIRMED, but running ${r} failed: ${t??"unknown error"}. Nothing else was run.`:`Review decision: CONFIRMED. I approved ${r} and it was submitted.${t?` ${t}`:""}`}function R(e){const n=b(e),r=(n&&typeof n.summary=="string"?n.summary:void 0)??e.content?.find(a=>typeof a.text=="string")?.text??"";if(e.isError)return{ok:!1,text:r||"The tool call failed."};const o=n&&l(n.data)?n.data:null,i=o&&typeof o.jobId=="string"?` Job id: ${o.jobId}.`:"";return{ok:!0,text:`${r||"Done."}${i}`.trim()}}const p=new $({name:"dataverse-action-review",version:"1.0.0"});let d=null,f=!1;const s=e=>document.getElementById(e),g=s("confirm"),v=s("cancel");function c(e,n,t){const r=document.createElement(e);return n!==void 0&&(r.textContent=n),t&&(r.className=t),r}function y(e,n,t=!1){const r=c("div",void 0,"tile");return r.append(c("div",e,"k"),c("div",n,t?"v danger":"v")),r}function u(e,n){const t=s("status");t.hidden=!1,t.textContent=e,t.className=n}function L(e){d=e,s("waiting").hidden=!0,s("review").hidden=!1,s("title").textContent=`Review before deleting ${e.entity} records`,s("subtitle").textContent="Nothing has been deleted yet. Check what will be touched, then confirm or cancel.",s("tiles").replaceChildren(y("Table",e.entity),y("Records to delete",w(e),!0),y("Recoverable",e.recoverable)),s("filter").replaceChildren(...(e.filter.length?e.filter:["(no condition: whole table)"]).map(o=>c("li",o)));const t=s("notes");t.replaceChildren(),e.blocked?t.append(c("div","The whole table is targeted and the delete tool refuses it unless allowUnfiltered=true. Ask the agent to adjust the filter.","note block")):e.unfiltered&&t.append(c("div","No condition: every record of the table will be deleted.","note block")),e.recoverable==="no"&&t.append(c("div","Deleted records cannot be restored.","note block")),e.countNote&&t.append(c("div",e.countNote,"note"));const r=s("samples");r.replaceChildren();for(const o of e.samples){const i=c("tr");i.append(c("td",o.name??"(no name)"),c("td",o.id,"id")),r.append(i)}s("sampleBox").hidden=e.samples.length===0,s("sampleLabel").textContent=`Sample records (${e.samples.length}${e.count!==null&&e.count>e.samples.length?` of ${w(e)}`:""})`,s("query").textContent=JSON.stringify(e.queryExpression,null,2),g.textContent=S(e),g.disabled=e.blocked||f,v.disabled=f}async function h(e){try{await p.sendMessage(e)}catch{}}function x(){f=!0,g.disabled=!0,v.disabled=!0}async function T(){if(!d||f)return;const e=d;x(),u("Running…","");try{const n=await p.callServerTool({name:e.operation.tool,arguments:e.operation.arguments}),t=R(n);t.ok?(u(t.text,"ok"),await h(m("confirmed",e,t.text))):(u(`Not run: ${t.text}`,"err"),await h(m("failed",e,t.text)))}catch(n){const t=n instanceof Error?n.message:String(n);u(`Not run: ${t}`,"err"),await h(m("failed",e,t))}}async function I(){if(!d||f)return;const e=d;x(),u("Cancelled. Nothing was deleted.",""),await h(m("cancelled",e)),p.requestTeardown()}function C(e){const n=O(e);n.ok?L(n.data):(s("waiting").hidden=!1,s("waiting").textContent=n.error)}g.addEventListener("click",()=>{T()});v.addEventListener("click",()=>{I()});p.ontoolresult=e=>C(e);const q={structuredContent:{summary:"demo",data:{entity:"contact",entitySetName:"contacts",count:128,countKind:"exact",countNote:null,samples:[{id:"11111111-1111-4111-8111-111111111111",name:"Test Contact 1"},{id:"22222222-2222-4222-8222-222222222222",name:"Test Contact 2"}],filter:['lastname Equal "Doe"'],unfiltered:!1,blocked:!1,recoverable:"environment default",operation:{tool:"dataverse_bulk_delete",arguments:{entityName:"contact"}},queryExpression:{EntityName:"contact"}}}};new URLSearchParams(location.search).has("demo")?C(q):p.connect().catch(e=>{s("waiting").textContent=`Could not connect to the host: ${String(e)}`});</script>
+</head>
+<body>
+  <div id="waiting" class="sub" role="status">Waiting for the review data…</div>
+  <main id="review" hidden>
+    <h1 id="title">Review before running</h1>
+    <p class="sub" id="subtitle"></p>
+    <div class="grid" id="tiles"></div>
+    <div class="section" id="filterBox"><div class="label">Filter</div><ul class="plain" id="filter"></ul></div>
+    <div class="section" id="notes"></div>
+    <div class="section" id="sampleBox">
+      <div class="label" id="sampleLabel">Sample records</div>
+      <table><thead><tr><th>Name</th><th>Id</th></tr></thead><tbody id="samples"></tbody></table>
+    </div>
+    <details class="section" id="queryBox"><summary class="label">Exact query</summary><pre id="query" style="white-space:pre-wrap;font-size:11px;margin-top:6px"></pre></details>
+    <div class="actions">
+      <button id="cancel" type="button">Cancel</button>
+      <button id="confirm" type="button" class="danger" disabled>Confirm</button>
+    </div>
+    <div id="status" role="status" aria-live="polite" hidden></div>
+  </main>
+</body>
+</html>

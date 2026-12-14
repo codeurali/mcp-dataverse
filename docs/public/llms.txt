@@ -1,6 +1,6 @@
 # MCP Dataverse
 
-> A Model Context Protocol (MCP) server for Microsoft Dataverse. 100 tools (81 core and 19 MCP App bridge tools) to query, mutate and inspect Microsoft Dataverse from any MCP-compliant AI agent (GitHub Copilot, Claude Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, Copilot Studio).
+> A Model Context Protocol (MCP) server for Microsoft Dataverse. 111 tools (92 core and 19 MCP App bridge tools) to query, mutate and inspect Microsoft Dataverse from any MCP-compliant AI agent (GitHub Copilot in VS Code, Claude Desktop, Claude Code, Cursor, Windsurf, Codex CLI, Gemini CLI).
 
 ---
 
@@ -32,12 +32,12 @@ Requires Node.js 20+. The wizard prompts for run mode, your Dataverse environmen
 
 ## Project facts
 
-- Version: 0.7.10
+- Version: 0.8.0
 - License: MIT
 - Repository: https://github.com/codeurali/mcp-dataverse
 - npm package: https://www.npmjs.com/package/mcp-dataverse
 - Node: >=20
-- Tools: 100 (81 core across 28 categories, plus 19 MCP App bridge tools)
+- Tools: 111 (92 core across 29 categories, plus 19 MCP App bridge tools; 69 are read-only)
 - Resources: 4
 - Prompts: 5
 - Authentication modes: 3 (interactive device code, service principal, managed identity)
@@ -63,8 +63,10 @@ Requires Node.js 20+. The wizard prompts for run mode, your Dataverse environmen
 | `MCP_CONFIG_PATH`    | `~/.mcp-dataverse/config.json` | Path to config file                          |
 | `REQUEST_TIMEOUT_MS` | `30000`                        | HTTP timeout in ms                           |
 | `MAX_RETRIES`        | `3`                            | Retry count on transient errors              |
-| `MCP_READ_ONLY`      | `false`                        | `true` exposes only read-only tools and refuses every write (next release) |
-| `MCP_TRANSPORT`      | `stdio`                        | Set to `http` for HTTP/SSE mode              |
+| `MCP_READ_ONLY`      | `false`                        | `true` exposes only read-only tools and refuses every write |
+| `AUTH_METHOD`        | `device-code`                  | `device-code`, `client-credentials` or `managed-identity` |
+| `MCP_MAX_CONCURRENT_REQUESTS` | `50`                  | Maximum in-flight Dataverse requests (1-1000) |
+| `MCP_TRANSPORT`      | `stdio`                        | Set to `http` for Streamable HTTP mode (`/mcp`, health at `/health`)              |
 | `MCP_HTTP_PORT`      | `3000`                         | Port when `MCP_TRANSPORT=http`               |
 
 ---
@@ -250,7 +252,7 @@ Start the server in HTTP mode:
 MCP_TRANSPORT=http MCP_HTTP_PORT=3000 npx mcp-dataverse
 ```
 
-Then connect any MCP client that supports Streamable HTTP to `http://localhost:3000`.
+Then connect any MCP client that supports Streamable HTTP to `http://localhost:3000/mcp`. Set `MCP_HTTP_SECRET` (or Entra ID variables) and `MCP_HTTP_REQUIRE_AUTH=true` for anything reachable from a network.
 
 ---
 
@@ -258,230 +260,253 @@ Then connect any MCP client that supports Streamable HTTP to `http://localhost:3
 
 All tool names are prefixed with `dataverse_` (e.g. `dataverse_query`, `dataverse_create`).
 
+<!-- BEGIN GENERATED:tools -->
 ### Auth (1)
 
-**dataverse_whoami** -- Returns the current authenticated user context: userId, businessUnitId, organizationId, organizationName, environmentUrl. No parameters required. Use to verify connectivity.
+**dataverse_whoami** -- Returns the current authenticated user context from Dataverse WhoAmI: userId, businessUnitId, organizationId, organizationName, and environmentUrl. Use this to verify authentication is working, retrieve the current user context, or obtain IDs needed for subsequent operations. No parameters. [read-only]
 
 ### Metadata (9)
 
-**dataverse_list_tables** -- Lists all Dataverse tables. Defaults to custom tables only; set `includeSystemTables=true` for all ~1700+ system tables.
+**dataverse_list_tables** -- Lists Dataverse tables, one bounded page at a time (a full environment has 1700+ tables). Default rows are compact: LogicalName, DisplayName, EntitySetName, IsCustomEntity, IsManaged. Returns ONLY custom (non-system) tables unless includeSystemTables=true. Parameters: `includeSystemTables`, `filter`, `top`, `skip`, `detailed`, `verbose`. [read-only]
 
-**dataverse_get_table_metadata** -- Returns full schema for a table: column logical names, display names, data types, required levels, lookup targets. Parameters: `logicalName` (required), `includeAttributes` (default true).
+**dataverse_get_table_metadata** -- Returns full schema metadata for a Dataverse table: all attribute (column) logical names, display names, data types, required levels, and lookup target entities. Use this before writing queries or creating/updating records to confirm correct field names and types. Set includeAttributes=false if you only need table-level metadata without column details. Parameters: `logicalName` (required), `includeAttributes`, `verbose`. [read-only]
 
-**dataverse_get_relationships** -- Returns 1:N, N:1, and N:N relationships for a table. Parameters: `logicalName` (required), `relationshipType` (OneToMany|ManyToOne|ManyToMany|All, default All).
+**dataverse_get_relationships** -- Returns all relationship definitions (1:N, N:1, N:N) for a Dataverse table, including relationship schema names, referenced/referencing entity names, and lookup attribute names. Use to determine the correct relationshipName for dataverse_associate/dataverse_disassociate, or to map lookup fields before building FetchXML joins. Use relationshipType to filter results. Parameters: `logicalName` (required), `relationshipType`. [read-only]
 
-**dataverse_list_global_option_sets** -- Lists all global (shared) option sets in the environment. No parameters required.
+**dataverse_list_global_option_sets** -- Lists all global (shared) option sets defined in the Dataverse environment, returning their names and metadata IDs. Use this to discover available option sets before calling dataverse_get_option_set to retrieve their values. Prefer this over dataverse_get_table_metadata when you need to find option sets that are reused across multiple tables. No parameters. [read-only]
 
-**dataverse_get_option_set** -- Returns all labels and integer values for a named global option set. Parameter: `name` (required).
+**dataverse_get_option_set** -- Returns all option labels and their integer values for a named global option set. Use this to look up the numeric code for a picklist value before filtering records (e.g., statecode or statuscode equivalents), or to populate dropdowns with correct option values. Parameters: `name` (required). [read-only]
 
-**dataverse_get_entity_key** -- Returns alternate key definitions for a table: key attributes, index status (Active/InProgress/Failed), and customizability. Parameter: `tableName` (required).
+**dataverse_get_entity_key** -- Returns all alternate key definitions for a Dataverse table. Useful before using dataverse_upsert to know which fields serve as alternate keys, their index status (Active/InProgress/Failed), and whether they are customizable. Parameters: `tableName` (required). [read-only]
 
-**dataverse_get_attribute_option_set** -- Returns labels and integer values for a table-specific Picklist, Status, or State column. Parameters: `entityLogicalName` (required), `attributeLogicalName` (required).
+**dataverse_get_attribute_option_set** -- Returns all option labels and integer values for a table-specific attribute (Picklist, MultiSelectPicklist, Status, or State field). Use to look up the numeric codes for a column's choices before filtering or updating records. Parameters: `entityLogicalName` (required), `attributeLogicalName` (required). [read-only]
 
-**dataverse_update_entity** -- Updates configuration flags on an existing entity: enables/disables Notes (`hasNotes`), change tracking, and auditing. Parameters: `entityLogicalName` (required), `confirm: true` (required), plus optional `hasNotes`, `changeTrackingEnabled`, `isAuditEnabled`, `autoPublish`.
+**dataverse_resolve_entity_name** -- Resolves entity names bidirectionally: input a logicalName (e.g. 'account') or entitySetName (e.g. 'accounts') and get both representations plus metadata. Essential for avoiding 404/0x80060888 errors caused by using logicalName in OData URLs (which require entitySetName). Parameters: `name` (required). [read-only]
 
-**dataverse_resolve_entity_name** -- Resolves entity names bidirectionally between `logicalName` (e.g. `account`) and `entitySetName` (e.g. `accounts`). Essential for avoiding 0x80060888 OData URL errors. Parameter: `name` (required).
+**dataverse_update_entity** -- Updates configuration flags on an existing Dataverse entity definition — enables or disables Notes (HasNotes), Change Tracking, and Audit. Requires System Customizer or System Administrator privileges. Parameters: `entityLogicalName` (required), `hasNotes`, `changeTrackingEnabled`, `isAuditEnabled`, `autoPublish`, `confirm` (required). [writes, needs confirm: true]
 
 ### Query (3)
 
-**dataverse_query** -- OData query with `$filter`, `$select`, `$orderby`, `$top`, `$expand`, `$count`, and `$apply` (aggregations). Parameters: `entitySetName` (required), `select`, `filter`, `orderby`, `top` (default 50, max 5000), `expand`, `count`.
+**dataverse_query** -- Queries a Dataverse table using OData ($filter, $select, $orderby, $top, $expand, $count). Use for simple to moderate reads on a single table or with shallow $expand for related fields. TOKEN EFFICIENCY (critical): Always pass $select=['col1','col2'] — without it, 50+ columns are returned including many nulls. compact defaults to true, automatically dropping null/empty fields. Without $filter, top is auto-capped at 50 to prevent unexpectedly large responses. For complex aggregations (count, sum, avg), multi-entity joins, many-to-many traversal, or advanced FetchXML-only operators, use dataverse_execute_fetchxml. Parameters: `entitySetName` (required), `select`, `filter`, `orderby`, `top`, `expand`, `count`, `apply`, `formattedValues`, `keepODataAnnotations`, `compact`. [read-only]
 
-**dataverse_execute_fetchxml** -- Executes a FetchXML query. Use for aggregations, complex joins, many-to-many traversal, and filters not expressible in OData. Parameters: `fetchXml` (required), `entitySetName` (auto-extracted from XML if omitted).
+**dataverse_execute_fetchxml** -- Executes a FetchXML query against Dataverse — use for complex scenarios requiring aggregations (count, sum, avg, min, max with grouping), linked-entity joins across multiple tables, many-to-many relationship traversal, or advanced filtering not expressible in OData. Returns a typed array of records. entitySetName is optional — if omitted it is extracted from the <entity name="..."> element in the FetchXML. Set fetchAll=true to automatically paginate through all pages (up to 100 pages / 50,000 records for safety). Default behavior returns first page only. Parameters: `entitySetName`, `fetchXml` (required), `fetchAll`, `formattedValues`, `keepODataAnnotations`, `compact`. [read-only]
 
-**dataverse_retrieve_multiple_with_paging** -- Retrieves ALL matching records by auto-following `@odata.nextLink` pages. Use when more than 5000 records are needed. Parameters: `entitySetName` (required), `select`, `filter`, `orderby`, `expand`, `maxTotal` (default 5000, max 50000).
+**dataverse_retrieve_multiple_with_paging** -- Retrieves ALL records matching a query by automatically following OData nextLink pages. Use instead of dataverse_query when you need more than 5000 records or all records in a table. Returns totalRetrieved count. Set maxTotal to cap retrieval (default 5000, max 50000) to avoid overwhelming the context. Parameters: `entitySetName` (required), `select`, `filter`, `orderby`, `expand`, `maxTotal`, `formattedValues`, `keepODataAnnotations`, `compact`. [read-only]
 
 ### CRUD (6)
 
-**dataverse_get** -- Retrieves a single record by GUID. Returns the record plus `@odata.etag`. Parameters: `entitySetName` (required), `id` (UUID, required), `select`.
+**dataverse_get** -- Retrieves a single Dataverse record by its GUID. Use when you already know the exact record ID and want specific fields — faster and more precise than dataverse_query with a GUID filter. Specify select to limit returned columns and reduce payload size. Parameters: `entitySetName` (required), `id` (required), `select`, `expand`, `formattedValues`, `compact`. [read-only]
 
-**dataverse_create** -- Creates a new record and returns its GUID. Use `@odata.bind` syntax for lookup fields (e.g. `"parentaccountid@odata.bind": "/accounts(guid)"`). Parameters: `entitySetName` (required), `data` (object, required).
+**dataverse_create** -- Creates a new record in a Dataverse table and returns the new record's GUID. Use dataverse_get_table_metadata first to confirm correct logical field names and required fields. For setting lookup fields, use the format "_fieldname_value" with the related record GUID. For bulk creation of multiple records, consider dataverse_batch_execute to reduce HTTP round-trips. Parameters: `entitySetName` (required), `data` (required). [writes]
 
-**dataverse_update** -- PATCH-updates an existing record; only supplied fields change. Sends `If-Match: *`. Accepts optional `etag` for optimistic concurrency. Parameters: `entitySetName` (required), `id` (UUID, required), `data` (object, required), `etag` (optional).
+**dataverse_update** -- Updates an existing Dataverse record using PATCH semantics — only the fields provided in data are changed, all other fields remain unchanged. Requires the record GUID. Use dataverse_upsert instead if you want to create-or-update using an alternate key without knowing the GUID upfront. Parameters: `entitySetName` (required), `id` (required), `data` (required), `etag`. [writes]
 
-**dataverse_delete** -- Permanently deletes a record. Irreversible. `confirm` must be `true`. Parameters: `entitySetName` (required), `id` (UUID, required), `confirm: true` (required).
+**dataverse_delete** -- Permanently deletes a Dataverse record by its GUID. This operation is irreversible — you MUST set confirm=true to proceed. Use dataverse_list_dependencies to check if the record is referenced by workflows, plugins, or other components before deleting shared or configuration records. Parameters: `entitySetName` (required), `id` (required), `confirm` (required). [writes, destructive, needs confirm: true]
 
-**dataverse_upsert** -- Create-or-update via an alternate key (no GUID needed). Returns `"created"` or `"updated"`. Parameters: `entitySetName` (required), `alternateKey` (required), `alternateKeyValue` (required), `data` (required), `mode` (upsert|createOnly|updateOnly, default upsert).
+**dataverse_upsert** -- Creates or updates a Dataverse record using an alternate key (no GUID needed). Returns operation="created" or "updated". Use mode="createOnly" to fail with an error if the record already exists, or mode="updateOnly" to fail if the record does not exist. Default mode="upsert" creates or updates. Supports compound alternate keys via the alternateKeys parameter. Parameters: `entitySetName` (required), `alternateKey`, `alternateKeyValue`, `alternateKeys`, `data` (required), `mode`. [writes]
 
-**dataverse_assign** -- Assigns a record to a different user or team owner. Parameters: `entitySetName` (required), `id` (UUID, required), `ownerType` (systemuser|team, required), `ownerId` (UUID, required).
+**dataverse_assign** -- Assigns a Dataverse record to a different user or team owner. Sets the ownerid lookup field using the OData bind syntax. Parameters: `entitySetName` (required), `id` (required), `ownerType` (required), `ownerId` (required). [writes]
 
 ### Relations (4)
 
-**dataverse_associate** -- Creates an N:N or 1:N association between two records via a named relationship. Parameters: `entitySetName`, `id`, `relationshipName`, `relatedEntitySetName`, `relatedId` (all required).
+**dataverse_associate** -- Creates an association between two Dataverse records via a named N:N or 1:N relationship. Requires the relationship schema name obtainable from dataverse_get_relationships. Use for N:N relationships or to link records without modifying a lookup field directly — for simple 1:N lookups, setting the lookup field in dataverse_update is simpler. Parameters: `entitySetName` (required), `id` (required), `relationshipName` (required), `relatedEntitySetName` (required), `relatedId` (required). [writes]
 
-**dataverse_associate_bulk** -- Associates one source record with multiple related records in parallel (Promise.allSettled -- individual failures reported without aborting others). Parameters: `entitySetName`, `id`, `relationshipName`, `relatedEntitySetName` (all required), `relatedIds` (string array, 1-200, required).
+**dataverse_associate_bulk** -- Associates one source record with multiple related records at once via a named relationship, executing all associations in parallel. Unlike dataverse_associate (one pair at a time), this accepts an array of related IDs and runs them concurrently. Uses Promise.allSettled semantics — individual failures are reported per item without aborting the others. If the name is not a navigation property of the source (typical for a one-to-many relationship schema name), the result says so and gives the exact lookup @odata.bind form to use with dataverse_update. Parameters: `entitySetName` (required), `id` (required), `relationshipName` (required), `relatedEntitySetName` (required), `relatedIds` (required). [writes]
 
-**dataverse_disassociate** -- Removes an existing association. `relatedId` and `relatedEntitySetName` required for N:N. Parameters: `entitySetName` (required), `id` (required), `relationshipName` (required), `relatedId`, `relatedEntitySetName`.
+**dataverse_disassociate** -- Removes an existing association between two Dataverse records on a named relationship. For N:N relationships, provide relatedId and relatedEntitySetName to build the correct $id URL. For 1:N relationships, relatedId and relatedEntitySetName are optional. Use dataverse_get_relationships to find the correct relationship schema name. Parameters: `entitySetName` (required), `id` (required), `relationshipName` (required), `relatedId`, `relatedEntitySetName`, `confirm` (required). [writes, destructive, needs confirm: true]
 
-**dataverse_query_associations** -- Reads existing associations for a record by querying through a navigation property. Use to verify what is already linked before associate/disassociate. Parameters: `entitySetName` (required), `id` (required), `navigationProperty` (required), `select`, `top` (max 1000), `filter`.
+**dataverse_query_associations** -- Reads existing N:N associations for a record by querying through a navigation property. Returns the related records — use to verify what's already linked before calling dataverse_associate or dataverse_disassociate. Use $select to return only needed columns; set $top to limit results. Parameters: `entitySetName` (required), `id` (required), `navigationProperty` (required), `select`, `top`, `filter`, `compact`. [read-only]
 
 ### Actions & Functions (6)
 
-**dataverse_execute_action** -- Executes a global (unbound) Dataverse action -- state-changing, not tied to a specific record. Parameters: `actionName` (required), `parameters` (object, default {}).
+**dataverse_execute_action** -- Executes a global (unbound) Dataverse action that is not tied to a specific record — for example WinOpportunity, SendEmail, or custom process actions. Use dataverse_execute_bound_action when the action must operate on a particular record. Actions differ from functions in that they are state-changing operations; for read-only operations use dataverse_execute_function. Parameters: `actionName` (required), `parameters`. [writes]
 
-**dataverse_execute_function** -- Executes a global (unbound) OData function -- read-only, no side effects. Parameters: `functionName` (required), `parameters` (object).
+**dataverse_execute_function** -- Executes a global (unbound) Dataverse OData function that is read-only and returns data without side effects — for example RetrieveTotalRecordCount or InitializeFrom. Use dataverse_execute_action for state-changing operations. Use dataverse_execute_bound_action when the function/action requires a specific record context. Parameters: `functionName` (required), `parameters`. [read-only]
 
-**dataverse_execute_bound_action** -- Executes an action bound to a specific record. Parameters: `entitySetName` (required), `id` (UUID, required), `actionName` (required), `parameters` (object).
+**dataverse_execute_bound_action** -- Executes a Dataverse action bound to a specific record instance, passing the entity set name and record GUID as context (e.g., QualifyLead on a lead, or a custom action scoped to an account). The actionName should not include the Microsoft.Dynamics.CRM namespace prefix. Use dataverse_execute_action for global unbound actions that do not require a record context. Parameters: `entitySetName` (required), `id` (required), `actionName` (required), `parameters`. [writes]
 
-**dataverse_execute_bound_function** -- Executes a function bound to a specific record. Parameters: `entitySetName` (required), `id` (UUID, required), `functionName` (required), `parameters` (object).
+**dataverse_execute_bound_function** -- Executes a Dataverse function bound to a specific record (e.g., CalculateRollupField, GetQuantityAvailable). Use for read-only computed operations on a single record. Unlike bound actions, bound functions do not modify data. Parameters: `entitySetName` (required), `id` (required), `functionName` (required), `parameters`. [read-only]
 
-**dataverse_list_dependencies** -- Lists all dependencies of a component (e.g. a solution component). Parameters: `componentType` (number, required), `componentId` (UUID, required).
+**dataverse_list_dependencies** -- Lists workflows, Power Automate flows, Business Rules, and custom actions that reference a given table. Use to detect hidden dependencies before modifying or removing a table. Returns component name, type, state (Active/Draft), trigger event (Create/Update/Delete), and count. Parameters: `tableName` (required), `componentType`. [read-only]
 
-**dataverse_retrieve_dependencies_for_delete** -- Returns blocking dependencies that would prevent deletion of a component. Parameters: `componentType` (number, required), `componentId` (UUID, required).
+**dataverse_retrieve_dependencies_for_delete** -- Checks what solution components would block deletion of a specific component. Provide the Dataverse component type code (1=Entity, 2=Attribute, 26=SavedQuery, 29=Workflow, 92=PluginAssembly) and the component GUID. Use before deleting shared Dataverse customization components. Parameters: `componentType` (required), `objectId` (required). [read-only]
 
 ### Batch (1)
 
-**dataverse_batch_execute** -- Executes up to 1000 operations in a single OData `$batch` request. Supports changesets for atomic groups. Returns per-operation status. Parameters: `requests` (array of 1 to 1000 operations, required), `useChangeset` (boolean).
+**dataverse_batch_execute** -- Executes multiple Dataverse operations in a single HTTP $batch request to reduce network round-trips and improve throughput. Accepts up to 1000 individual GET, POST, PATCH, or DELETE requests. Use for bulk creates, updates, or deletes that need to be grouped for performance. Set useChangeset=true to wrap all mutating operations (POST/PATCH/DELETE) in an atomic changeset — a failure rolls back ALL changeset operations. Individual per-operation results (status, body) are returned as an array in the same order as the input requests. $REF OPERATIONS (N:N/1:N associations): POST to a collection-valued navigation property (N:N): url='roles({id})/roleprivileges_association/$ref', body must contain { "@odata.id": "https://<org_url>/api/data/v9.2/privileges({privilegeId})" } with an ABSOLUTE URL — a relative URL will cause a 400 error. PUT to a single-valued navigation property (lookup/1:N): url='contacts({id})/account_primary_contact/$ref', body must contain { "@odata.id": "https://<org_url>/api/data/v9.2/accounts({accountId})" } with an ABSOLUTE URL. Example: { method: 'POST', url: 'roles({roleId})/roleprivileges_association/$ref', body: { '@odata.id': 'https://org.crm.dynamics.com/api/data/v9.2/privileges({privilegeId})' } }. Parameters: `requests` (required), `useChangeset`. [writes]
+
+### Bulk operations (5)
+
+**dataverse_create_multiple** -- Creates many records of ONE table in a single CreateMultiple request and returns the new ids in order. Max 1000 records per call (100-1000 is the sweet spot for standard tables; the whole call rolls back on any error). All records must belong to the same table and the table must support the message (custom tables and many standard tables do; test with a small call first). Parameters: `entitySetName` (required), `logicalName` (required), `records` (required), `bypassCustomLogic`. [writes]
+
+**dataverse_update_multiple** -- Updates many records of ONE table in a single UpdateMultiple request (PATCH semantics: only the supplied columns change). Alternate keys are not supported here; give each record its GUID. Max 1000 records per call (100-1000 is the sweet spot for standard tables; the whole call rolls back on any error). All records must belong to the same table and the table must support the message (custom tables and many standard tables do; test with a small call first). Parameters: `entitySetName` (required), `logicalName` (required), `primaryIdAttribute`, `records` (required), `bypassCustomLogic`. [writes]
+
+**dataverse_upsert_multiple** -- Creates or updates many records of ONE table in a single UpsertMultiple request, matching each record by GUID (id) or alternate key (alternateKey, e.g. {accountnumber:'A1'}). The service returns no per-record created/updated flag. Duplicate keys in one call are rejected. Max 1000 records per call (100-1000 is the sweet spot for standard tables; the whole call rolls back on any error). All records must belong to the same table and the table must support the message (custom tables and many standard tables do; test with a small call first). Parameters: `entitySetName` (required), `logicalName` (required), `primaryIdAttribute`, `records` (required), `bypassCustomLogic`. [writes]
+
+**dataverse_preview_bulk_delete** -- Read-only preview of dataverse_bulk_delete: counts the records the BulkDelete job would permanently delete, lists up to 10 sample records (id and primary name) and shows the exact operation, WITHOUT deleting anything. Takes the same arguments as dataverse_bulk_delete. In hosts that support MCP Apps it opens the Action Review panel where the human confirms or cancels. Parameters: `entityName`, `conditions`, `filterOperator`, `queryExpression`, `jobName`, `startDateTime`, `canRecoverDeletedRecords`, `allowUnfiltered`. [read-only]
+
+**dataverse_bulk_delete** --  Parameters: `entityName`, `conditions`, `filterOperator`, `queryExpression`, `jobName`, `startDateTime`, `canRecoverDeletedRecords`, `allowUnfiltered`. [writes, destructive]
 
 ### Change Tracking (1)
 
-**dataverse_change_detection** -- Retrieves changed records since a delta token (incremental sync). Returns new/updated records plus a new token for the next call. Parameters: `entitySetName` (required), `deltaToken` (string -- omit for initial sync), `select`, `filter`.
+**dataverse_change_detection** -- Detects new, modified, and deleted records since a previous sync using Dataverse change tracking (delta queries). On first call, pass deltaToken=null to get an initial snapshot and receive a token. On subsequent calls, pass the returned token to retrieve only changes since last sync. Change tracking must be enabled on the table in Dataverse settings. Returns newAndModified records, deleted record IDs, and the nextDeltaToken for the next call. Parameters: `entitySetName` (required), `deltaToken` (required), `select`, `compact`. [read-only]
 
-### Solutions (2)
+### Solutions (7)
 
-**dataverse_publish_customizations** -- Publishes all pending customizations in the environment. No parameters required.
+**dataverse_list_solutions** -- Lists Dataverse solutions with version, managed flag and publisher (unique name, prefix). Filter by managed/unmanaged and by publisher unique name. Hidden/system solutions are excluded unless includeHidden=true. Parameters: `managed`, `publisher`, `includeHidden`, `top`. [read-only]
 
-**dataverse_create_sitemap** -- Creates or updates an app sitemap XML. Parameters: `siteMapXml` (string, required), `siteMapName` (string, required).
+**dataverse_list_solution_components** -- Lists the components of a solution by its unique name, with the component type resolved to a readable name (Entity, Workflow, Web Resource, Environment Variable Definition...) plus a count per type. Optionally filter on a numeric componentType. Parameters: `solutionName` (required), `componentType`, `top`. [read-only]
+
+**dataverse_export_solution** -- Exports a solution as a managed or unmanaged .zip using ExportSolutionAsync, waits up to waitSeconds for the job, then downloads it with DownloadSolutionExportData. Returns the size and (only when includeData=true and the file is small enough) the base64 content; nothing is written to disk. If the job is not finished in time it returns exportJobId and asyncOperationId: poll dataverse_get_async_operation, then call this tool again with exportJobId to download. Read-only: it does not change the environment. Parameters: `solutionName`, `exportJobId`, `managed`, `waitSeconds`, `includeData`. [read-only]
+
+**dataverse_import_solution** -- Imports a solution from a base64-encoded .zip using ImportSolutionAsync and returns immediately with asyncOperationId and importJobId; follow progress with dataverse_get_async_operation. overwriteUnmanagedCustomizations=true overwrites unmanaged customizations layered on managed components and cannot be undone; the tool is therefore annotated destructive. Parameters: `customizationFile` (required), `overwriteUnmanagedCustomizations`, `publishWorkflows`, `skipProductUpdateDependencies`, `holdingSolution`, `componentParameters`, `importJobId`. [writes, destructive]
+
+**dataverse_get_async_operation** -- Reads the status of a Dataverse asynchronous operation (system job) by its id: state, status, message, error code, timestamps. Pass importJobId as well to include the solution import progress (percentage and result). Parameters: `asyncOperationId` (required), `importJobId`. [read-only]
+
+**dataverse_publish_customizations** -- Publishes unpublished Dataverse customizations. WITHOUT components → calls PublishAllXml, an EXCLUSIVE ORG-WIDE LOCK lasting 30-120s. While active, ALL other publish calls (scoped or global) fail with "already in progress". ALWAYS prefer specifying components.entities/webResources/optionSets to use the scoped PublishXml action instead — faster and does NOT block other operations. DO NOT call without components after each individual change — batch ALL your schema changes first, then publish ONCE at the end. If you receive a "publish already in progress" error, the MCP will auto-retry every 30s (up to 2 minutes) — do NOT call the tool again; wait for the previous call to return. Parameters: `components`. [writes]
+
+**dataverse_create_sitemap** -- Creates a model-driven app sitemap (navigation structure) by generating valid sitemap XML and posting it to the Dataverse sitemaps entity set (POST /api/data/v9.2/sitemaps with field sitemapxml). Optionally links the sitemap to an existing model-driven app module by patching the appmodule's sitemapid_sitemap navigation property. Parameters: `sitemapName` (required), `appModuleUniqueName`, `areas` (required). [writes]
 
 ### Impersonation (1)
 
-**dataverse_impersonate** -- Executes any tool on behalf of another user via the `MSCRMCallerId` header. Requires `prvActOnBehalfOfAnotherUser` privilege. Parameters: `userId` (UUID, required), `toolName` (string, required), `toolParameters` (object).
+**dataverse_impersonate** -- Executes another Dataverse tool on behalf of a different system user by injecting the MSCRMCallerId header. Requires the executing account to have the "Act on behalf of another user" privilege in Dataverse. The impersonation applies ONLY to the single tool call specified. Use for auditing workflows that must create or update records under a specific user identity. Parameters: `callerId` (required), `toolName` (required), `toolArgs` (required). [writes]
 
 ### Customization (4)
 
-**dataverse_list_custom_actions** -- Lists all custom (unmanaged) actions defined in the environment. No parameters required.
+**dataverse_list_custom_actions** -- Lists all custom actions (custom API / SDK messages) registered in the environment. Returns the message name, category, bound entity (if any), execute privilege, and whether it is customizable. Useful for discovering available automation entry points and agent-callable actions. Parameters: `top`, `nameFilter`. [read-only]
 
-**dataverse_list_plugin_steps** -- Lists registered plugin step registrations. Parameters: `pluginTypeName` (string, optional filter).
+**dataverse_list_plugin_steps** -- Lists plugin steps (SdkMessageProcessingStep registrations) in the environment. Shows plugin assembly, step name, message (Create/Update/Delete/…), entity, stage (pre/post), mode (sync/async), and state (enabled/disabled). Essential for understanding what custom business logic fires on Dataverse operations. Parameters: `top`, `activeOnly`, `entityLogicalName`. [read-only]
 
-**dataverse_set_workflow_state** -- Activates or deactivates a workflow or process. Parameters: `workflowId` (UUID, required), `state` (activate|deactivate, required).
+**dataverse_set_workflow_state** -- Activates or deactivates a Dataverse workflow (classic workflow / real-time workflow / action). Set activate=true to activate (statecode 1, statuscode 2) or activate=false to deactivate (statecode 0, statuscode 1). Returns the new state. Parameters: `workflowId` (required), `activate` (required). [writes]
 
-**dataverse_list_connection_references** -- Lists all connection references in the environment (used by Power Automate flows). No parameters required.
+**dataverse_list_connection_references** -- Lists all Power Automate connection references defined in the environment, showing their display name, connector ID, connection ID, and active status. Use this before importing a solution containing flows to detect broken or unmapped connections that would cause silent import failures. Parameters: `connectorId`, `activeOnly`, `top`. [read-only]
 
 ### Environment (4)
 
-**dataverse_get_environment_variable** -- Retrieves the current value of an environment variable by schema name. Parameter: `schemaName` (required).
+**dataverse_get_environment_variable** -- Retrieves an environment variable's definition and current value from Dataverse. Returns the schema name, display name, type, default value, and the current override value (if set). Useful for reading feature flags, configuration values, and integration settings stored in Dataverse environment variables. Parameters: `schemaName` (required). [read-only]
 
-**dataverse_set_environment_variable** -- Updates the value of an existing environment variable. Parameters: `schemaName` (required), `value` (string, required).
+**dataverse_set_environment_variable** -- Sets or updates an environment variable value in Dataverse. If a value record already exists for the variable, it is updated; otherwise a new value record is created. The schemaName must match an existing environment variable definition. Parameters: `schemaName` (required), `value` (required). [writes]
 
-**dataverse_create_environment_variable** -- Creates a new environment variable definition and optionally sets its default value. Parameters: `schemaName` (required), `displayName` (required), `type` (string|number|boolean|json, required), `defaultValue` (optional).
+**dataverse_create_environment_variable** -- Creates a new Dataverse environment variable definition and sets its initial value. Use this when the variable does not yet exist — use dataverse_set_environment_variable to update an existing one. Parameters: `schemaName` (required), `displayName` (required), `type` (required), `value` (required), `description`, `defaultValue`, `confirm` (required). [writes, needs confirm: true]
 
-**dataverse_environment_capabilities** -- Returns feature flags and capabilities for the current environment (e.g. whether AI Builder, search, or audit is enabled). No parameters required.
+**dataverse_environment_capabilities** -- Returns a comprehensive snapshot of the Dataverse environment: identity (WhoAmI), organization settings (name, version, language, audit config), unmanaged solution count, and environment variable count. Use at the start of a session to orient yourself to the environment and its configuration. No parameters. [read-only]
 
 ### Trace (2)
 
-**dataverse_get_plugin_trace_logs** -- Retrieves plugin execution trace logs. Parameters: `pluginTypeName` (string, optional), `top` (number, default 50), `filter` (OData filter).
+**dataverse_get_plugin_trace_logs** -- Retrieves recent plugin and custom workflow activity trace logs from Dataverse. Shows execution details including plugin type name, triggering message, entity, execution duration, trace messages written by the developer, and exception details if the plugin failed. Requires the Plugin Trace Log feature to be enabled in Dataverse settings (Settings > Administration > System Settings > Customization tab > 'Enable logging to plugin trace log'). Essential for debugging plugin failures in production. Returns the most recent <tail> entries (default 50). Set tail higher for more, compact:false for full fields. Parameters: `top`, `tail`, `compact`, `pluginTypeFilter`, `messageFilter`, `entityFilter`, `exceptionsOnly`. [read-only]
 
-**dataverse_get_workflow_trace_logs** -- Retrieves workflow execution trace logs. Parameters: `workflowName` (string, optional), `top` (number, default 50), `filter` (OData filter).
+**dataverse_get_workflow_trace_logs** -- Retrieves background workflow (Power Automate classic / legacy workflow engine) execution records from Dataverse. These are the AsyncOperation records for workflow-type operations, useful for diagnosing failures in background workflows and real-time workflows running asynchronously. Note: For modern cloud flows (Power Automate), use the Power Automate portal instead. Returns the most recent <tail> entries (default 50). Set tail higher for more, compact:false for full fields. Parameters: `top`, `tail`, `compact`, `failedOnly`, `entityFilter`. [read-only]
 
 ### Search (1)
 
-**dataverse_search** -- Full-text relevance search across all searchable Dataverse tables using the Dataverse Search API. Parameters: `query` (string, required), `entities` (string array, optional table filter), `top` (default 10, max 100), `skip` (pagination offset), `filter` (OData filter applied post-search).
+**dataverse_search** -- Full-text Relevance Search across all configured Dataverse tables. Returns ranked results with entity name, record ID, score, and matched fields. Requires Relevance Search to be enabled in Dataverse admin settings. Use when you need to find records without knowing which table they belong to. Parameters: `query` (required), `entities`, `top`, `searchMode`, `searchType`, `filter`, `facets`, `orderby`, `select`, `compact`. [read-only]
 
 ### Audit (1)
 
-**dataverse_get_audit_log** -- Retrieves audit log entries for a record or the entire org. Parameters: `objectId` (UUID, optional), `objectTypeCode` (number, optional), `top` (default 50), `filter` (OData filter).
+**dataverse_get_audit_log** -- Retrieves audit log entries from Dataverse. Returns operation details, user info, and parsed change data for each entry. At least one filter (recordId, entityLogicalName, userId, fromDate, or operations) is recommended to avoid large result sets. Audit must be enabled on the environment and table — returns a clear error if auditing is disabled (HTTP 403). Parameters: `recordId`, `entityLogicalName`, `userId`, `fromDate`, `top`, `operations`, `compact`. [read-only]
 
 ### Quality (1)
 
-**dataverse_detect_duplicates** -- Runs the Dataverse duplicate detection engine against a candidate record payload without saving. Parameters: `entityLogicalName` (required), `record` (object, required).
+**dataverse_detect_duplicates** -- Checks for potential duplicate records before creating, using a FetchXML query that matches records sharing the same field values as the prospective record (OR conditions on the provided fields). Pass the prospective record fields to check against existing records. Parameters: `entityLogicalName` (required), `record` (required), `top`. [read-only]
 
 ### Annotations (2)
 
-**dataverse_get_annotations** -- Retrieves notes (annotations) attached to a record. Parameters: `objectId` (UUID, required), `objectTypeCode` (string, required), `top` (default 50).
+**dataverse_get_annotations** -- Retrieves notes and file attachments (annotations) linked to a Dataverse record. Returns note text, file metadata (name, size, MIME type), owner, and timestamps. Set includeContent=true to also retrieve base64 file content (warning: can be very large). Parameters: `recordId` (required), `includeContent`, `top`, `mimeTypeFilter`, `compact`. [read-only]
 
-**dataverse_create_annotation** -- Creates a new note (annotation) attached to a record. Supports plain text and base64-encoded file attachments. Parameters: `objectId` (UUID, required), `objectTypeCode` (string, required), `noteText` (string, required), `fileName` (optional), `mimeType` (optional), `documentBody` (base64, optional).
+**dataverse_create_annotation** -- Creates a note or file attachment (annotation) linked to a Dataverse record. Provide notetext for a text note, documentbody (base64) for a file attachment, or both. The parent record is identified by entitySetName and recordId. Parameters: `recordId` (required), `entitySetName` (required), `noteText`, `subject`, `fileName`, `mimeType`, `documentBody`. [writes]
 
 ### Users (2)
 
-**dataverse_list_users** -- Lists system users in the environment. Parameters: `select` (columns, default: fullname, domainname, businessunitid), `filter` (OData filter), `top` (default 50).
+**dataverse_list_users** -- Searches Dataverse system users by name or email. Returns user ID, full name, domain name (UPN), email, business unit, and disabled status. Excludes application users and disabled users by default. Parameters: `search`, `businessUnitId`, `includeDisabled`, `includeApplicationUsers`, `top`, `compact`. [read-only]
 
-**dataverse_get_user_roles** -- Returns the security roles assigned to a specific user. Parameter: `userId` (UUID, required).
+**dataverse_get_user_roles** -- Returns all security roles assigned to a Dataverse system user. Provide the user GUID to retrieve full name, domain name (UPN), and the list of roles with role ID, name, and managed status. Parameters: `userId` (required), `compact`. [read-only]
 
 ### RBAC (7)
 
-**dataverse_list_roles** -- Lists all security roles in the environment. Parameters: `filter` (OData filter), `top` (default 100).
+**dataverse_list_roles** -- Lists security roles in the Dataverse environment. Returns role ID, name, business unit, and managed status. Use this to discover role GUIDs before assigning roles to users or teams via dataverse_assign_role_to_user or dataverse_assign_role_to_team. Parameters: `nameContains`, `businessUnitId`, `top`, `compact`. [read-only]
 
-**dataverse_assign_role_to_user** -- Assigns a security role to a user (idempotent -- returns "already_assigned" if already done). Parameters: `userId` (UUID, required), `roleId` (UUID, required).
+**dataverse_assign_role_to_user** -- Assigns a security role to a Dataverse system user. Use dataverse_list_roles to find the role GUID and dataverse_list_users to find the user GUID. Requires System Administrator or System Customizer privileges. Parameters: `userId` (required), `roleId` (required), `confirm` (required). [writes, needs confirm: true]
 
-**dataverse_remove_role_from_user** -- Removes a security role from a user. Parameters: `userId` (UUID, required), `roleId` (UUID, required).
+**dataverse_remove_role_from_user** -- Removes a security role from a Dataverse system user. Uses the same N:N disassociation pattern as dataverse_disassociate. Parameters: `userId` (required), `roleId` (required), `confirm` (required). [writes, needs confirm: true]
 
-**dataverse_assign_role_to_team** -- Assigns a security role to a team (idempotent). Parameters: `teamId` (UUID, required), `roleId` (UUID, required).
+**dataverse_assign_role_to_team** -- Assigns a security role to a Dataverse team. All team members inherit the role permissions. Use dataverse_list_roles to find the role GUID and dataverse_list_teams to find the team GUID. Parameters: `teamId` (required), `roleId` (required), `confirm` (required). [writes, needs confirm: true]
 
-**dataverse_get_role_privileges** -- Returns all privileges included in a security role. Parameter: `roleId` (UUID, required).
+**dataverse_get_role_privileges** -- Retrieves all privileges assigned to a security role with their depth levels (None/Basic/Local/Deep/Global). Use to audit a role's current permissions before modifying them, or to verify depth assignments. Combine with dataverse_query on 'privileges' entity to resolve privilege names and entity associations. NOTE — Direct OData query on 'roleprivileges': The entity set name for roleprivileges is 'roleprivilegess' (double 's'). This means OData queries must target /api/data/v9.2/roleprivilegess. For direct query use: dataverse_query with entitySetName='roleprivilegess'. For FetchXML join pattern (role → privilege depths), use: <fetch><entity name='role'><attribute name='name'/><link-entity name='roleprivileges' from='roleid' to='roleid'><attribute name='privilegedepthmask'/><link-entity name='privilege' from='privilegeid' to='privilegeid'><attribute name='name'/></link-entity></link-entity></entity></fetch>. Parameters: `roleId` (required). [read-only]
 
-**dataverse_add_role_privileges** -- Adds specific privileges to an existing security role (non-destructive -- existing privileges are preserved). Parameters: `roleId` (UUID, required), `privileges` (array of {privilegeId, depth}, required).
+**dataverse_add_role_privileges** -- Adds one or more privileges to a security role with specified depth levels using the AddPrivilegesRole action. Supports all depths: None, Basic (user-level), Local (BU-level), Deep (parent-BU), Global (org-level). For org-owned entities only Global is valid — Basic/Local/Deep return error 0x8004140b. Parameters: `roleId` (required), `privileges` (required). [writes]
 
-**dataverse_replace_role_privileges** -- Replaces ALL privileges on a security role with a new set. Destructive -- all existing privileges are removed. Parameters: `roleId` (UUID, required), `privileges` (array of {privilegeId, depth}, required).
+**dataverse_replace_role_privileges** -- Atomically replaces ALL privileges on a security role using the ReplacePrivilegesRole action. The new set completely overrides the existing privileges — any privilege not in the list is removed. Use for initial setup or full reconfiguration of a role. Parameters: `roleId` (required), `privileges` (required), `confirm` (required). [writes, destructive, needs confirm: true]
 
 ### Views (1)
 
-**dataverse_list_views** -- Lists saved views (savedqueries) for a table. Parameters: `entityLogicalName` (required), `top` (default 50).
+**dataverse_list_views** -- Lists saved views (system and optionally personal) for a Dataverse table. System views come from savedqueries; personal views come from userqueries. Returns view name, ID, default flag, query type, and description. Parameters: `entityLogicalName` (required), `includePersonal`, `top`, `compact`. [read-only]
 
-### Files (2)
+### Files (3)
 
-**dataverse_upload_file_column** -- Uploads binary content to a file or image column. `columnName` is validated against `/^[a-zA-Z0-9_]+$/`. Parameters: `entitySetName` (required), `id` (UUID, required), `columnName` (required), `fileName` (required), `mimeType` (required), `content` (base64, required).
+**dataverse_upload_file_column** -- Uploads a file to a Dataverse file column. Provide the entity set name, record GUID, column name, base64-encoded file content, and file name. The file is stored in the specified file-type column on the record. Parameters: `entitySetName` (required), `recordId` (required), `columnName` (required), `fileContent` (required), `fileName` (required). [writes]
 
-**dataverse_download_file_column** -- Downloads binary content from a file or image column. Returns base64-encoded content and MIME type. Parameters: `entitySetName` (required), `id` (UUID, required), `columnName` (required).
+**dataverse_download_file_column** -- Downloads a file from a Dataverse file column. Returns the file content as a base64-encoded string along with the file name and size. Parameters: `entitySetName` (required), `recordId` (required), `columnName` (required). [read-only]
+
+**dataverse_delete_file** -- Deletes the file stored in a Dataverse file or image column, leaving the record itself in place. Provide the entity set name, record GUID and column name. Parameters: `entitySetName` (required), `recordId` (required), `columnName` (required). [writes, destructive]
 
 ### Org (2)
 
-**dataverse_list_business_units** -- Lists all business units in the org hierarchy. Parameters: `select` (columns), `filter` (OData filter), `top` (default 100).
+**dataverse_list_business_units** -- Lists business units in the Dataverse environment. Returns name, ID, parent business unit ID, disabled status, and creation date. By default only active business units are returned. Parameters: `top`, `includeDisabled`, `compact`. [read-only]
 
-**dataverse_list_teams** -- Lists all teams in the environment. Parameters: `select` (columns), `filter` (OData filter), `top` (default 100).
+**dataverse_list_teams** -- Lists Dataverse teams in the environment. Useful for finding team owners for record assignment and sharing. teamtype: 0=Owner, 1=Access, 2=AAD Office Group, 3=AAD Security Group. Parameters: `top`, `teamType`, `compact`. [read-only]
 
-### Workflows (4)
+### Workflows & Guides (4)
 
-**dataverse_list_workflows** -- Lists workflows and processes. Parameters: `filter` (OData filter), `top` (default 50), `select` (columns).
+**dataverse_list_workflows** -- Lists automation processes stored in the Dataverse environment: Power Automate cloud flows, classic workflows, business rules, business process flows, and actions. Optionally filter by category or partial name. Parameters: `category`, `nameContains`, `top`, `compact`. [read-only]
 
-**dataverse_get_workflow** -- Returns the full definition of a specific workflow/process. Parameter: `workflowId` (UUID, required).
+**dataverse_get_workflow** -- Returns full details of a Dataverse automation process (workflow, cloud flow, business rule, or action) by its GUID. Parameters: `workflowId` (required), `compact`. [read-only]
 
-**dataverse_list_guides** -- Lists all Power Apps Guided Experiences (Guides) in the environment. Parameters: `filter`, `top` (default 50).
+**dataverse_list_guides** -- Lists all available step-by-step guided workflows for common Dataverse tasks (query_data, create_record, manage_solution, etc.). Use this to discover recommended MCP patterns. No parameters. [read-only]
 
-**dataverse_get_guide** -- Returns the full definition of a specific Guide. Parameter: `guideId` (UUID, required).
+**dataverse_get_guide** -- Returns the full definition of an MCP task guide including ordered steps, tool names, tips, and required flags. Use this to get a step-by-step plan for a common Dataverse task. Parameters: `name` (required). [read-only]
 
 ### Assistance (2)
 
-**dataverse_suggest_tools** -- Returns a ranked list of tools relevant to a natural-language task description. Call this first if you are unsure which tool to use. Parameter: `task` (string, required).
+**dataverse_suggest_tools** -- Suggests the most relevant Dataverse tools for a given intent. Provide a natural-language description of what you want to do and this tool returns the top 5 matching tools with descriptions and tags. Parameters: `intent` (required). [read-only]
 
-**dataverse_list_tool_tags** -- Returns all available tag categories used to classify tools. No parameters required.
+**dataverse_list_tool_tags** -- Lists all available tool tags with the number of tools in each category. Use this to discover what kinds of operations are available. No parameters. [read-only]
 
 ### Attributes (4)
 
-**dataverse_create_attribute** -- Adds a new column to an existing table. Parameters: `entityLogicalName` (required), `attribute` (object with `schemaName`, `attributeType`, `displayName`, and type-specific options, required), `solutionUniqueName` (optional).
+**dataverse_create_attribute** -- Creates a new column (attribute) on an existing Dataverse table. Supports String, Memo, Integer, Decimal, Money, DateTime, Boolean, Picklist, MultiSelectPicklist, AutoNumber, and Image types. Parameters: `entityLogicalName` (required), `schemaName` (required), `attributeType` (required), `displayName` (required), `description`, `requiredLevel`, `maxLength`, `minValue`, `maxValue`, `precision`, `dateTimeFormat`, `defaultBooleanValue`, `picklistOptions`, `autoNumberFormat`, `languageCode`, `autoPublish`, `confirm` (required). [writes, needs confirm: true]
 
-**dataverse_update_attribute** -- Updates metadata of an existing column (display name, description, required level, etc.). Parameters: `entityLogicalName` (required), `attributeLogicalName` (required), `updates` (object, required).
+**dataverse_update_attribute** -- Updates mutable properties of an existing column (attribute): display name, description, required level, max length (increase only for String/Memo), and search indexing. CANNOT change: column type, logical name, DateTime format, or lookup targets — these are immutable after creation. Requires System Customizer or System Administrator privileges. Parameters: `entityLogicalName` (required), `attributeLogicalName` (required), `displayName`, `description`, `requiredLevel`, `maxLength`, `isSearchable`, `languageCode`, `autoPublish`, `confirm` (required). [writes, needs confirm: true]
 
-**dataverse_delete_attribute** -- Permanently removes a column from a table. `confirm: true` required. Parameters: `entityLogicalName` (required), `attributeLogicalName` (required), `confirm: true` (required).
+**dataverse_delete_attribute** -- Deletes a column (attribute) from a Dataverse table. Parameters: `entityLogicalName` (required), `attributeLogicalName` (required), `autoPublish`, `confirm` (required). [writes, destructive, needs confirm: true]
 
-**dataverse_create_lookup_attribute** -- Creates a new Lookup column that establishes a many-to-one relationship from one table to another. Parameters: `entityLogicalName` (required), `attribute` (object with `schemaName`, `displayName`, required), `lookupTarget` (target table logicalName, required), `relationshipSchemaName` (optional).
+**dataverse_create_lookup_attribute** -- Creates a Lookup column on a Dataverse table by creating a One-to-Many relationship. Use this for typed relationship columns (e.g. 'Account' field on a custom table pointing to the account table). Parameters: `entityLogicalName` (required), `schemaName` (required), `displayName` (required), `description`, `referencedEntity` (required), `requiredLevel`, `languageCode`, `cascadeConfiguration`, `autoPublish`, `confirm` (required). [writes, needs confirm: true]
 
-### Schema / write (2)
+### Schema (write) (2)
 
-**dataverse_create_table** -- Creates a new custom Dataverse table (entity) with primary column and metadata. Parameters: `schemaName` (required), `displayName` (required), `displayCollectionName` (required), `primaryAttributeSchemaName` (required), `primaryAttributeDisplayName` (required), plus optional `description`, `hasNotes`, `hasActivities`, `isAuditEnabled`, `solutionUniqueName`.
+**dataverse_create_table** -- Create a new custom table (entity) in Dataverse via POST /EntityDefinitions. Provisions the table with a primary name column. Schema changes persist immediately — publish is NOT required between individual operations. Parameters: `schemaName` (required), `displayName` (required), `displayCollectionName` (required), `description`, `ownershipType`, `hasNotes`, `hasActivities`, `isAuditEnabled`, `primaryNameColumnSchemaName`, `primaryNameColumnDisplayName`, `iconVectorName`. [writes]
 
-**dataverse_create_relationship** -- Creates a 1:N relationship between two existing tables. Parameters: `referencingEntityLogicalName` (required), `referencedEntityLogicalName` (required), `schemaName` (required), `referencingAttributeSchemaName` (required), `referencingAttributeDisplayName` (required).
+**dataverse_create_relationship** -- Create a One-to-Many or Many-to-Many relationship between two Dataverse tables via POST /RelationshipDefinitions. OneToMany: provide referencedEntity (the 'one' side) and referencingEntity (the 'many' side). ManyToMany: provide entity1LogicalName and entity2LogicalName. Schema changes persist immediately — publish is NOT required between individual operations. Parameters: `type` (required), `schemaName` (required), `referencedEntity`, `referencingEntity`, `referencingAttributeSchemaName`, `referencingAttributeDisplayName`, `entity1LogicalName`, `entity2LogicalName`, `intersectEntitySchemaName`, `cascadeDelete`. [writes]
 
 ### Record Access (4)
 
-**dataverse_check_record_access** -- Returns the access rights the current user (or a specified user) has on a specific record. Parameters: `entitySetName` (required), `id` (UUID, required), `userId` (UUID, optional -- defaults to current user).
+**dataverse_check_record_access** -- Check which access rights a specific user or team has on a Dataverse record. Calls the RetrievePrincipalAccess function. Returns a list of rights: ReadAccess, WriteAccess, AppendAccess, AppendToAccess, AssignAccess, ShareAccess, DeleteAccess. Use dataverse_whoami to find the current user ID. Parameters: `entitySetName` (required), `recordId` (required), `principalId` (required), `principalType`. [read-only]
 
-**dataverse_grant_access** -- Grants sharing access to a record for a user or team. Parameters: `entitySetName` (required), `id` (UUID, required), `principalType` (systemuser|team, required), `principalId` (UUID, required), `accessMask` (array of access rights: ReadAccess|WriteAccess|DeleteAccess|AppendAccess|AppendToAccess|AssignAccess|ShareAccess, required).
+**dataverse_grant_access** -- Grant record-level sharing access to a user or team using the GrantAccess Dataverse action. The caller must have ShareAccess on the record. Use dataverse_check_record_access to verify rights were granted. Parameters: `entitySetName` (required), `recordId` (required), `principalId` (required), `principalType`, `accessRights` (required). [writes]
 
-**dataverse_revoke_access** -- Revokes previously granted sharing access to a record. Parameters: `entitySetName` (required), `id` (UUID, required), `principalType` (systemuser|team, required), `principalId` (UUID, required).
+**dataverse_revoke_access** -- Revoke record-level sharing access from a user or team using the RevokeAccess Dataverse action. Removes all shared access previously granted by GrantAccess. The caller must have ShareAccess on the record. Parameters: `entitySetName` (required), `recordId` (required), `principalId` (required), `principalType`. [writes, destructive]
 
-**dataverse_merge_records** -- Merges two records of the same type. The target record survives; the source is deactivated. Parameters: `entitySetName` (required), `targetId` (UUID, required), `sourceId` (UUID, required), `updateContent` (object -- fields to set on the merged target, optional).
+**dataverse_merge_records** -- Merge two Dataverse records of the same entity type. The subordinate record is deactivated and its data merged into the target. Supports account, contact, and lead entities. This is IRREVERSIBLE — the subordinate record cannot be restored. Requires confirm: true. Parameters: `entityLogicalName` (required), `entitySetName` (required), `targetId` (required), `subordinateId` (required), `updateContent`, `performParentingChecks`, `confirm` (required). [writes, destructive, needs confirm: true]
 
----
+### Web Resources & Table Icons (2)
 
+**dataverse_create_web_resource** -- Creates a web resource (SVG, PNG, JPG, GIF, ICO) in Dataverse. REQUIRED PREREQUISITE for table icons — you MUST call this first before dataverse_set_table_icon or dataverse_create_table. The name you choose (e.g. 'new_icon.svg') becomes the iconVectorName value in the next step. Provide the base64-encoded file content. For table icons, use webResourceType='SVG' (type code 11) — SVG icons scale sharply at any size. Parameters: `name` (required), `displayName` (required), `webResourceType` (required), `contentBase64` (required), `description`. [writes]
 
-### Web Resources (2)
-
-**dataverse_create_web_resource** -- Creates a web resource (SVG, PNG, JPG, GIF, ICO). Required first step for table icons. Parameters: `name` (with publisher prefix, e.g. `new_icon.svg`, required), `displayName` (required), `webResourceType` (SVG | PNG | JPG | GIF | ICO, required), `contentBase64` (required), `description`.
-
-**dataverse_set_table_icon** -- Sets, changes or removes a table icon by assigning a web resource. Parameters: `entityLogicalName` (required), `confirm` (must be true, required), `iconVectorName`, `iconLargeName`, `iconMediumName`, `autoPublish`. Call `dataverse_publish_customizations` afterwards.
+**dataverse_set_table_icon** -- Sets, changes, or removes the icon for a model-driven app table (entity) by assigning a web resource reference. Parameters: `entityLogicalName` (required), `iconVectorName`, `iconLargeName`, `iconMediumName`, `autoPublish`, `confirm` (required). [writes, needs confirm: true]
 
 ### MCP App bridge tools (19)
 
-Five interactive MCP Apps (table browser, FetchXML workbench, plugin trace viewer, schema explorer, RBAC inspector) are opened with `dataverse_open_table_browser`, `dataverse_open_fetchxml_workbench`, `dataverse_open_plugin_trace_viewer`, `dataverse_open_schema_explorer` and `dataverse_open_rbac_inspector`. The remaining 14 tools (`dataverse_table_browser_*`, `dataverse_fetchxml_workbench_*`, `dataverse_plugin_trace_viewer_get_logs`, `dataverse_schema_explorer_*`, `dataverse_rbac_inspector_*`) are called by the app interfaces and return machine-facing JSON.
+Called by the five interactive MCP Apps rather than chosen by the agent. Each app has an `open_*` tool: Table browser: `dataverse_open_table_browser`, `dataverse_table_browser_list_tables`, `dataverse_table_browser_get_rows`; FetchXML workbench: `dataverse_open_fetchxml_workbench`, `dataverse_fetchxml_workbench_list_tables`, `dataverse_fetchxml_workbench_list_attributes`, `dataverse_fetchxml_workbench_execute`; Plugin trace viewer: `dataverse_open_plugin_trace_viewer`, `dataverse_plugin_trace_viewer_get_logs`; Schema explorer: `dataverse_open_schema_explorer`, `dataverse_schema_explorer_list_tables`, `dataverse_schema_explorer_get_entity`; RBAC inspector: `dataverse_open_rbac_inspector`, `dataverse_rbac_inspector_list_roles`, `dataverse_rbac_inspector_get_role_privileges`, `dataverse_rbac_inspector_list_users`, `dataverse_rbac_inspector_get_user_roles`, `dataverse_rbac_inspector_list_field_profiles`, `dataverse_rbac_inspector_get_profile_permissions`.
+<!-- END GENERATED:tools -->
 
 ## MCP Resources (4)
 
@@ -516,7 +541,7 @@ Five built-in prompt templates guide AI agents through complex multi-step Datave
 
 ### Structured outputs
 
-Every tool returns a consistent structure:
+Every core tool returns a consistent structure, as text and as MCP `structuredContent`:
 
 ```json
 {
@@ -536,7 +561,9 @@ Error responses include an `errorCategory` field for programmatic handling:
 
 ### Guardrails
 
-- Destructive operations (`dataverse_delete`, `dataverse_update_entity`, `dataverse_delete_attribute`) require `confirm: true` -- prevents accidental data loss.
+- Tools that change or remove data declare destructive and read-only hints; a set of them (record and association deletion, role and privilege changes, column and table changes, record merge) require `confirm: true`. Per-tool flags are listed in the tool section above.
+- Read-only mode (`MCP_READ_ONLY=true`) exposes only tools that declare `readOnlyHint: true` and refuses every other call with a `PERMISSIONS` error.
+- The HTTP server refuses to start without inbound authentication when `MCP_HTTP_REQUIRE_AUTH=true`.
 - Query guardrails warn about missing `$select`, missing `$filter`, and large result sets.
 - RBAC operations are idempotent -- assigning an already-assigned role returns `"already_assigned"` instead of an error.
 
@@ -554,11 +581,11 @@ Error responses include an `errorCategory` field for programmatic handling:
 
 ### Security
 
-- Credentials cached with AES-256-GCM at `~/.mcp-dataverse/`.
+- Credentials cached with AES-256-GCM at `~/.mcp-dataverse/`, key derived from machine, user and a random per-install salt.
 - OData injection prevented via `esc()` single-quote escaping utility.
 - File column names validated against `/^[a-zA-Z0-9_]+$/`.
 - `MSCRMCallerId` cleaned in `finally` block after impersonation.
-- Tokens, secrets and headers are excluded from tool responses by design.
+- Tokens and secrets are not written to tool responses; Dataverse error text is passed through as returned.
 
 ---
 
@@ -566,7 +593,7 @@ Error responses include an `errorCategory` field for programmatic handling:
 
 | Area | Limitation |
 |------|-----------|
-| Transport | stdio (default) and HTTP/SSE. Server must be spawned or run as HTTP service. |
+| Transport | stdio (default) and Streamable HTTP. Server must be spawned or run as HTTP service. |
 | Single environment | One Dataverse environment per server instance |
 | No streaming | Responses are complete JSON |
 | `$top` max | `dataverse_query` caps at 5000 per call; use `dataverse_retrieve_multiple_with_paging` for more |
@@ -579,7 +606,7 @@ Error responses include an `errorCategory` field for programmatic handling:
 ## Documentation
 
 - [Getting Started](https://codeurali.github.io/mcp-dataverse/getting-started): Install, configure, run.
-- [Capabilities](https://codeurali.github.io/mcp-dataverse/capabilities): Full reference of all 100 tools.
+- [Capabilities](https://codeurali.github.io/mcp-dataverse/capabilities): Full reference of all 111 tools.
 - [Authentication overview](https://codeurali.github.io/mcp-dataverse/authentication/)
 - [Authentication -- Local (device code)](https://codeurali.github.io/mcp-dataverse/authentication/local)
 - [Authentication -- Service principal](https://codeurali.github.io/mcp-dataverse/authentication/service-principal)
@@ -589,8 +616,11 @@ Error responses include an `errorCategory` field for programmatic handling:
 - [Use cases -- Managing records](https://codeurali.github.io/mcp-dataverse/use-cases/managing-records)
 - [Use cases -- Inspecting schema](https://codeurali.github.io/mcp-dataverse/use-cases/inspecting-schema)
 - [Use cases -- Delta sync](https://codeurali.github.io/mcp-dataverse/use-cases/delta-sync)
-- [Use cases -- Customizations](https://codeurali.github.io/mcp-dataverse/use-cases/solutions-and-customizations)
+- [Use cases -- Solutions and customizations](https://codeurali.github.io/mcp-dataverse/use-cases/solutions-and-customizations)
 - [Roadmap](https://codeurali.github.io/mcp-dataverse/roadmap)
+- [Security and guardrails](https://codeurali.github.io/mcp-dataverse/security)
+- [What's new](https://codeurali.github.io/mcp-dataverse/whats-new)
+- [Comparison with Microsoft's Dataverse MCP server](https://codeurali.github.io/mcp-dataverse/compare)
 - [Issues & support](https://codeurali.github.io/mcp-dataverse/issues)
 - [Community](https://codeurali.github.io/mcp-dataverse/community)
 

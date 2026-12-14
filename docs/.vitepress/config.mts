@@ -1,16 +1,35 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vitepress";
+
+// Counts come from the tool registry via `npm run docs:sync` (committed, because
+// the site build runs without the server source).
+const caps = JSON.parse(
+  readFileSync(new URL("./theme/capabilities.generated.json", import.meta.url), "utf-8"),
+) as { totals: { tools: number } };
+const TOOLS = caps.totals.tools;
 
 export default defineConfig({
   title: "MCP Dataverse",
   description:
-    "An MCP server that gives AI agents the real Dataverse schema and 100 tools to act on it. Works with VS Code, Claude, Cursor and more.",
+    `An MCP server that gives AI agents the real Dataverse schema and ${TOOLS} tools to act on it. Works with VS Code, Claude, Cursor and more.`,
   base: "/mcp-dataverse/",
 
   appearance: 'dark',
   ignoreDeadLinks: true,
   cleanUrls: true,
   lastUpdated: true,
-  srcExclude: ["webmcp/**", "webmcp.backup-premerge/**", "_drafts/**", "node_modules/**"],
+  srcExclude: [
+    "webmcp/**",
+    "webmcp.backup-premerge/**",
+    "_drafts/**",
+    "node_modules/**",
+    // Internal working documents: not part of the public site.
+    "analyses/**",
+    "adr/**",
+    "DECISIONS-LOG.md",
+    "_site/**",
+    ".jekyll-cache/**",
+  ],
   sitemap: { hostname: "https://codeurali.github.io/mcp-dataverse/" },
 
   transformHead({ pageData }) {
@@ -57,7 +76,7 @@ export default defineConfig({
         applicationCategory: "DeveloperApplication",
         operatingSystem: "Windows, macOS, Linux (Node.js 20+)",
         description:
-          "An MCP server that gives AI agents the real Microsoft Dataverse schema and 100 tools to act on it.",
+          `An MCP server that gives AI agents the real Microsoft Dataverse schema and ${TOOLS} tools to act on it.`,
         url: "https://codeurali.github.io/mcp-dataverse/",
         codeRepository: "https://github.com/codeurali/mcp-dataverse",
         license: "https://opensource.org/licenses/MIT",
@@ -74,6 +93,7 @@ export default defineConfig({
       { text: "Getting Started", link: "/getting-started" },
       { text: "Capabilities", link: "/capabilities" },
       { text: "Security", link: "/security" },
+      { text: "Compare", link: "/compare" },
       { text: "About", link: "/about" },
       {
         text: "Docs",
@@ -81,6 +101,7 @@ export default defineConfig({
           { text: "Authentication", link: "/authentication/" },
           { text: "Multi-Client Setup", link: "/multi-client-setup" },
           { text: "Use Cases", link: "/use-cases/" },
+          { text: "What's new", link: "/whats-new" },
           { text: "Roadmap", link: "/roadmap" },
         ],
       },
@@ -116,7 +137,7 @@ export default defineConfig({
           { text: "Inspecting Schema", link: "/use-cases/inspecting-schema" },
           { text: "Delta Sync", link: "/use-cases/delta-sync" },
           {
-            text: "Customizations",
+            text: "Solutions and customizations",
             link: "/use-cases/solutions-and-customizations",
           },
         ],
@@ -136,6 +157,8 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: "All Capabilities", link: "/capabilities" },
+          { text: "What's new", link: "/whats-new" },
+          { text: "Compared with Microsoft's server", link: "/compare" },
           { text: "About and architecture", link: "/about" },
           { text: "Roadmap", link: "/roadmap" },
           { text: "Issues & Support", link: "/issues" },

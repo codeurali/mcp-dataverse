@@ -83,7 +83,7 @@ If the record was modified by someone else since the GET, the update fails with 
 
 Create-or-update a record without knowing its GUID — match by alternate key instead.
 
-> Use [`dataverse_get_entity_key`](inspecting-schema.md#alternate-keys) to discover available keys.
+> Use [`dataverse_get_entity_key`](inspecting-schema.md#alternate-keys-—-dataverse-get-entity-key) to discover available keys.
 
 ### Example: Upsert by single alternate key
 
@@ -141,7 +141,7 @@ Annotations: `destructiveHint: true`.
 
 ## Associating N:N Relationships — `dataverse_associate`
 
-Links two records via a named relationship. Use [`dataverse_get_relationships`](inspecting-schema.md#exploring-relationships) to find the `relationshipName`.
+Links two records via a named relationship. Use [`dataverse_get_relationships`](inspecting-schema.md#exploring-relationships-—-dataverse-get-relationships) to find the `relationshipName`.
 
 ```json
 {
@@ -168,6 +168,73 @@ Removes a link between two records.
 ```
 
 Annotations: `destructiveHint: true` (removes a relationship).
+
+---
+
+## Bulk Operations — `dataverse_create_multiple`, `update_multiple`, `upsert_multiple`, `bulk_delete`
+
+For many records of one table, the bulk tools use Dataverse's `CreateMultiple`, `UpdateMultiple` and `UpsertMultiple` messages instead of one request per record. Each call takes 1 to 1,000 records of one table, and the whole call rolls back if any record fails. Use them instead of `dataverse_batch_execute` when every record is the same kind of operation on the same table. The table must support the message: custom tables and many standard tables do, so try a small call first.
+
+### Example: Create contacts
+
+```json
+{
+  "entitySetName": "contacts",
+  "logicalName": "contact",
+  "records": [
+    { "firstname": "Ada", "lastname": "Lovelace" },
+    { "firstname": "Grace", "lastname": "Hopper" }
+  ]
+}
+```
+
+The result lists the new ids in the order of the input.
+
+### Example: Update records
+
+`update_multiple` changes only the columns you supply. Each record gives its GUID and the columns to change.
+
+```json
+{
+  "entitySetName": "contacts",
+  "logicalName": "contact",
+  "records": [
+    { "id": "00000000-0000-0000-0000-000000000001", "data": { "jobtitle": "Engineer" } },
+    { "id": "00000000-0000-0000-0000-000000000002", "data": { "jobtitle": "Admiral" } }
+  ]
+}
+```
+
+### Example: Upsert by alternate key
+
+`upsert_multiple` matches each record by `id` or by `alternateKey`. The service does not report which records were created and which were updated, and a duplicate key within one call is rejected.
+
+```json
+{
+  "entitySetName": "accounts",
+  "logicalName": "account",
+  "records": [
+    { "alternateKey": { "accountnumber": "A-100" }, "data": { "name": "Contoso" } }
+  ]
+}
+```
+
+### Delete a set of records
+
+`dataverse_bulk_delete` submits a Dataverse bulk delete job for every record matching a filter and returns the job id. It is destructive and asynchronous: records deleted before a failure stay deleted. A query with no condition would delete the whole table and is refused unless you pass `allowUnfiltered=true`. Run the same filter through `dataverse_query` first and confirm the count.
+
+```json
+{
+  "entityName": "account",
+  "conditions": [
+    { "attributeName": "name", "operator": "BeginsWith", "values": ["ZZ"] }
+  ]
+}
+```
+
+### Bypassing custom logic
+
+The three `*_multiple` tools accept an opt-in `bypassCustomLogic` (`CustomSync`, `CustomAsync` or `CustomSync,CustomAsync`) that stops custom plug-ins and workflows running for those records. It needs the `prvBypassCustomBusinessLogic` privilege, is off by default, and should be used only when the data is known to be valid and the user asked for it.
 
 ---
 

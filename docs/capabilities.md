@@ -1,55 +1,58 @@
 ---
 title: Capabilities
-description: Full reference of all 100 MCP Dataverse tools, 4 resource types, and guided workflow templates.
+description: Full reference of all 111 MCP Dataverse tools, 4 resource types, and guided workflow templates.
 ---
 
 # Full Capabilities Reference
 
-> **Version**: 0.7.10 | **API Version**: Dataverse Web API v9.2 | **Transport**: stdio · HTTP/SSE
+> **Version**: 0.8.0 | **API Version**: Dataverse Web API v9.2 | **Transport**: stdio · Streamable HTTP
 
-100 tools (81 core and 19 MCP App bridge tools) · 4 resources · 5 prompts across 28 categories.
+111 tools (92 core and 19 MCP App bridge tools) · 4 resources · 5 prompts across 29 categories.
 
-For detailed input/output examples, see the [Use Cases](/use-cases) section.
+The table below is generated from the tool registry. For every tool's parameters, safety hints and an example request, see the [complete reference on GitHub](https://github.com/codeurali/mcp-dataverse/blob/master/CAPABILITIES.md); for worked examples, see the [Use Cases](/use-cases) section.
 
 ---
 
 ## Tool Summary
 
-| #   | Category                | Count  | Tools                                                                                                                                                                                       |
-| :-- | :---------------------- | :----- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | **Auth**                | 1      | `whoami`                                                                                                                                                                                    |
-| 2   | **Metadata**            | 9      | `list_tables`, `get_table_metadata`, `get_relationships`, `list_global_option_sets`, `get_option_set`, `get_entity_key`, `get_attribute_option_set`, `update_entity`, `resolve_entity_name` |
-| 3   | **Query**               | 3      | `query`, `execute_fetchxml`, `retrieve_multiple_with_paging`                                                                                                                                |
-| 4   | **CRUD**                | 6      | `get`, `create`, `update`, `delete`, `upsert`, `assign`                                                                                                                                     |
-| 5   | **Relations**           | 4      | `associate`, `associate_bulk`, `disassociate`, `query_associations`                                                                                                                         |
-| 6   | **Actions & Functions** | 6      | `execute_action`, `execute_function`, `execute_bound_action`, `execute_bound_function`, `list_dependencies`, `retrieve_dependencies_for_delete`                                             |
-| 7   | **Batch**               | 1      | `batch_execute`                                                                                                                                                                             |
-| 8   | **Change Tracking**     | 1      | `change_detection`                                                                                                                                                                          |
-| 9   | **Solutions**           | 2      | `publish_customizations`, `create_sitemap`                                                                                                                                                  |
-| 10  | **Impersonation**       | 1      | `impersonate`                                                                                                                                                                               |
-| 11  | **Customization**       | 4      | `list_custom_actions`, `list_plugin_steps`, `set_workflow_state`, `list_connection_references`                                                                                              |
-| 12  | **Environment**         | 4      | `get_environment_variable`, `set_environment_variable`, `create_environment_variable`, `environment_capabilities`                                                                           |
-| 13  | **Trace**               | 2      | `get_plugin_trace_logs`, `get_workflow_trace_logs`                                                                                                                                          |
-| 14  | **Search**              | 1      | `search`                                                                                                                                                                                    |
-| 15  | **Audit**               | 1      | `get_audit_log`                                                                                                                                                                             |
-| 16  | **Quality**             | 1      | `detect_duplicates`                                                                                                                                                                         |
-| 17  | **Annotations**         | 2      | `get_annotations`, `create_annotation`                                                                                                                                                      |
-| 18  | **Users**               | 2      | `list_users`, `get_user_roles`                                                                                                                                                              |
-| 19  | **RBAC**                | 7      | `list_roles`, `assign_role_to_user`, `remove_role_from_user`, `assign_role_to_team`, `get_role_privileges`, `add_role_privileges`, `replace_role_privileges`                                |
-| 20  | **Views**               | 1      | `list_views`                                                                                                                                                                                |
-| 21  | **Files**               | 2      | `upload_file_column`, `download_file_column`                                                                                                                                                |
-| 22  | **Org**                 | 2      | `list_business_units`, `list_teams`                                                                                                                                                         |
-| 23  | **Workflows**           | 4      | `list_workflows`, `get_workflow`, `list_guides`, `get_guide`                                                                                                                                |
-| 24  | **Assistance**          | 2      | `suggest_tools`, `list_tool_tags`                                                                                                                                                           |
-| 25  | **Attributes**          | 4      | `create_attribute`, `update_attribute`, `delete_attribute`, `create_lookup_attribute`                                                                                                       |
-| 26  | **Schema (write)**      | 2      | `create_table`, `create_relationship`                                                                                                                                                       |
-| 27  | **Record Access**       | 4      | `check_record_access`, `grant_access`, `revoke_access`, `merge_records`                                                                                                                     |
-| 28  | **Web Resources**       | 2      | `create_web_resource`, `set_table_icon`
-|     | **Total (core)**        | **81** |
+<!-- BEGIN GENERATED:summary-table -->
+| # | Category | Count | Tools |
+| :-- | :------- | :---- | :---- |
+| 1 | **Auth** | 1 | `whoami` |
+| 2 | **Metadata** | 9 | `list_tables`, `get_table_metadata`, `get_relationships`, `list_global_option_sets`, `get_option_set`, `get_entity_key`, `get_attribute_option_set`, `resolve_entity_name`, `update_entity` |
+| 3 | **Query** | 3 | `query`, `execute_fetchxml`, `retrieve_multiple_with_paging` |
+| 4 | **CRUD** | 6 | `get`, `create`, `update`, `delete`, `upsert`, `assign` |
+| 5 | **Relations** | 4 | `associate`, `associate_bulk`, `disassociate`, `query_associations` |
+| 6 | **Actions & Functions** | 6 | `execute_action`, `execute_function`, `execute_bound_action`, `execute_bound_function`, `list_dependencies`, `retrieve_dependencies_for_delete` |
+| 7 | **Batch** | 1 | `batch_execute` |
+| 8 | **Bulk operations** | 5 | `create_multiple`, `update_multiple`, `upsert_multiple`, `preview_bulk_delete`, `bulk_delete` |
+| 9 | **Change Tracking** | 1 | `change_detection` |
+| 10 | **Solutions** | 7 | `list_solutions`, `list_solution_components`, `export_solution`, `import_solution`, `get_async_operation`, `publish_customizations`, `create_sitemap` |
+| 11 | **Impersonation** | 1 | `impersonate` |
+| 12 | **Customization** | 4 | `list_custom_actions`, `list_plugin_steps`, `set_workflow_state`, `list_connection_references` |
+| 13 | **Environment** | 4 | `get_environment_variable`, `set_environment_variable`, `create_environment_variable`, `environment_capabilities` |
+| 14 | **Trace** | 2 | `get_plugin_trace_logs`, `get_workflow_trace_logs` |
+| 15 | **Search** | 1 | `search` |
+| 16 | **Audit** | 1 | `get_audit_log` |
+| 17 | **Quality** | 1 | `detect_duplicates` |
+| 18 | **Annotations** | 2 | `get_annotations`, `create_annotation` |
+| 19 | **Users** | 2 | `list_users`, `get_user_roles` |
+| 20 | **RBAC** | 7 | `list_roles`, `assign_role_to_user`, `remove_role_from_user`, `assign_role_to_team`, `get_role_privileges`, `add_role_privileges`, `replace_role_privileges` |
+| 21 | **Views** | 1 | `list_views` |
+| 22 | **Files** | 3 | `upload_file_column`, `download_file_column`, `delete_file` |
+| 23 | **Org** | 2 | `list_business_units`, `list_teams` |
+| 24 | **Workflows & Guides** | 4 | `list_workflows`, `get_workflow`, `list_guides`, `get_guide` |
+| 25 | **Assistance** | 2 | `suggest_tools`, `list_tool_tags` |
+| 26 | **Attributes** | 4 | `create_attribute`, `update_attribute`, `delete_attribute`, `create_lookup_attribute` |
+| 27 | **Schema (write)** | 2 | `create_table`, `create_relationship` |
+| 28 | **Record Access** | 4 | `check_record_access`, `grant_access`, `revoke_access`, `merge_records` |
+| 29 | **Web Resources & Table Icons** | 2 | `create_web_resource`, `set_table_icon` |
+| | **Total (core)** | **92** | |
+<!-- END GENERATED:summary-table -->
 
 All tool names are prefixed with `dataverse_` (e.g., `dataverse_query`, `dataverse_create`).
 
-On top of the 81 core tools, 19 bridge tools serve five interactive MCP Apps: table browser, FetchXML workbench, plugin trace viewer, schema explorer and RBAC inspector. They are called by the app interfaces rather than by the agent directly, and they return machine-facing JSON.
+On top of the <!--sync:core-->92<!--/sync--> core tools, <!--sync:app-->19<!--/sync--> bridge tools serve five interactive MCP Apps: table browser, FetchXML workbench, plugin trace viewer, schema explorer and RBAC inspector. They are called by the app interfaces rather than by the agent directly, and they return machine-facing JSON.
 
 ---
 
@@ -94,7 +97,7 @@ Five built-in prompt templates guide AI agents through complex multi-step Datave
 
 ### Structured Outputs
 
-Every tool returns a consistent structure:
+Every core tool returns a consistent structure, as text and as MCP `structuredContent`:
 
 ```json
 {
@@ -114,9 +117,12 @@ When an error has a well-known root cause, tools also include an `errorCategory`
 
 ### Guardrails
 
-- **Destructive operations** (`delete`, `update_entity`) require `confirm: true`
+- **Explicit confirmation:** <!--sync:confirm-->14<!--/sync--> tools (record and association deletion, role and privilege changes, column and table changes, record merging) require `confirm: true`. <!--sync:destructive-->9<!--/sync--> tools declare `destructiveHint: true`.
+- **Read-only mode:** `MCP_READ_ONLY=true` exposes only the <!--sync:readOnly-->69<!--/sync--> read-only tools and refuses every other call.
 - **Query guardrails** warn about missing `$select`, missing `$filter`, and large result sets
-- **RBAC operations** are idempotent — assigning an already-assigned role returns `"already_assigned"` instead of an error
+- **RBAC operations** are idempotent: assigning an already-assigned role returns `"already_assigned"` instead of an error
+
+See [Security and guardrails](/security) for the full list and for what is not protected.
 
 ### ETag Support
 
@@ -146,7 +152,7 @@ Any tool can be executed on behalf of another user via `dataverse_impersonate`, 
 | OData injection       | `esc()` utility for single-quote escaping               |
 | File column safety    | `columnName` validated against `/^[a-zA-Z0-9_]+$/`      |
 | Impersonation cleanup | `MSCRMCallerId` cleaned in `finally` block              |
-| No secrets in logs    | PATs, tokens and headers are excluded from tool responses by design |
+| Tool output           | Tokens and secrets are not written to tool responses; Dataverse error text is passed through as returned |
 
 ---
 
