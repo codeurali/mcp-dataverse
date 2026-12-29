@@ -152,7 +152,7 @@ Connect using VS Code / Copilot with:
 | Symptom                            | Fix                                                                |
 | ---------------------------------- | ------------------------------------------------------------------ |
 | No sign-in prompt                  | Open **View → Output → MCP** — the device code is displayed there  |
-| `No MSAL accounts found`           | Run `npx mcp-dataverse-auth` then restart the server               |
+| `No MSAL accounts found`           | Run `npx -p mcp-dataverse mcp-dataverse-auth https://yourorg.crm.dynamics.com` then restart the server               |
 | `Authentication timed out`         | Restart the MCP server — a fresh code is generated automatically   |
 | Server not appearing in Agent mode | Run `npx mcp-dataverse install` or `npx mcp-dataverse doctor`      |
 | HTTP errors                        | Run `npx mcp-dataverse doctor` to diagnose config and connectivity |

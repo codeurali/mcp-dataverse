@@ -463,7 +463,7 @@ claude mcp add --transport http mcp-dataverse http://localhost:3001/mcp
 }
 ```
 
-> **Security note**: The HTTP server binds to `localhost` by default. For remote access, place it behind a reverse proxy with authentication. Do not expose the server directly to the internet — it grants full Dataverse API access with the authenticated user's permissions.
+> **Security note**: With no setting, the HTTP server listens on **all network interfaces** and accepts every request without authentication. Anyone who can reach the port gets Dataverse access with the signed-in user's permissions. Before using HTTP mode, set `MCP_HTTP_SECRET` (clients then send it as a Bearer token) and `MCP_HTTP_REQUIRE_AUTH=true`, block the port in your firewall, and never expose the server directly to the internet. For remote access, place it behind a TLS reverse proxy. See [Security](/security).
 
 ---
 
@@ -556,7 +556,7 @@ This checks Node.js version, configuration, authentication, and Dataverse API co
 | `Invalid configuration` error  | Bad URL format                           | Ensure `DATAVERSE_ENV_URL` starts with `https://` and ends with `.dynamics.com` |
 | `ENOENT npx`                   | Node.js not on PATH                      | Install Node.js 20+ and ensure `npx` is available in your shell                 |
 | Device code expired            | Took longer than 5 min to sign in        | Retry the tool call — a fresh code is generated                                 |
-| Token refresh fails            | Inactive for 90+ days                    | Re-authenticate: `npx mcp-dataverse-auth https://yourorg.crm.dynamics.com`      |
+| Token refresh fails            | Inactive for 90+ days                    | Re-authenticate: `npx -p mcp-dataverse mcp-dataverse-auth https://yourorg.crm.dynamics.com`      |
 | Timeout errors                 | Large queries or slow network            | Increase `REQUEST_TIMEOUT_MS` to `60000` or higher                              |
 | HTTP server: `EADDRINUSE`      | Port already in use                      | Use a different port: `--port 3002`                                             |
 
