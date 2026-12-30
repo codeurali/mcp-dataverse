@@ -130,7 +130,7 @@ A typical integration loop:
 1. **First run**: call with `deltaToken: null` → process the records → store `nextDeltaToken` if it is not `null`
 2. **Each subsequent run**: call with stored token → process changes → update stored token
 3. **On error**: retry with the same token (the call is idempotent)
-4. **Token expired**: if the token is too old (typically after 90 days), Dataverse returns an error — fall back to a full initial sync
+4. **Token expired**: by default changes are returned only if the last token is at most **seven days** old ([Microsoft Learn](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems)). An administrator can change this with the organization's `ExpireChangeTrackingInDays` setting. Past that, Dataverse returns an error: fall back to a full initial sync. Synchronize more often than the setting, for example daily
 
 ### Combine with batch for writes
 
@@ -143,7 +143,7 @@ When syncing changes to another system, use [`dataverse_batch_execute`](managing
 | Limitation                              | Detail                                                     |
 | --------------------------------------- | ---------------------------------------------------------- |
 | Table must have change tracking enabled | Enable in Dataverse table properties                       |
-| Token expiry                            | Tokens may expire after extended periods (~90 days)        |
+| Token expiry                            | Seven days by default (`ExpireChangeTrackingInDays`)       |
 | No field-level change detail            | You get the full record, not which specific fields changed |
 | Deleted records                         | Only `{"id": ...}` is returned                |
 

@@ -13,7 +13,7 @@ MCP Dataverse follows semantic versioning. [What's new](/whats-new) has the deta
 
 | Version | Date | Highlights | Status |
 | :------ | :--- | :--------- | :----- |
-| 0.9.5 | 2026-12-30 | Six front tools with `MCP_TOOLSET=all` for the old list, deletions announced before they run, code mode (`dataverse_run_script`), HTTP on `127.0.0.1` only, the MCP Apps files in the package, more tools for imports, access, automation health and deployment checks | <Status kind="done">Released</Status> |
+| 0.9.5 | 2026-12-30 | Six front tools with `MCP_TOOLSET=all` for the old list, deletions listed first (approval window where the client has one, otherwise the agent can send the token back), code mode (`dataverse_run_script`), HTTP on `127.0.0.1` by default, the MCP Apps files in the package, more tools for imports, access, automation health and deployment checks | <Status kind="done">Released</Status> |
 | 0.8.0 | 2026-12-13 | Read-only mode (`MCP_READ_ONLY`), solution tools (list, components, export, import, async operation), bulk tools (`create_multiple`, `update_multiple`, `upsert_multiple`, `bulk_delete`), `dataverse_delete_file`, strict inbound auth and session eviction for HTTP, salted token-cache key, annotations on every tool, dependency audit clean | <Status kind="done">Released</Status> |
 | 0.7.10 | 2026-10-13 | MCP Registry publication fix | <Status kind="done">Released</Status> |
 | 0.7.9 | 2026-10-10 | Startup crash fix on clean `npx` installs ([#5](https://github.com/codeurali/mcp-dataverse/issues/5)) | <Status kind="done">Released</Status> |

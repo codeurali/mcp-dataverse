@@ -1,6 +1,6 @@
 ---
 title: What's new in 0.9.5
-description: Six front tools, deletions announced before they run, code mode, HTTP on this machine only, and what to check before you upgrade from 0.8.0.
+description: Six front tools, deletions listed first (an agent can confirm them itself without an approval window), code mode, HTTP on this machine by default, and what to check before you upgrade from 0.8.0.
 ---
 
 # What's new in 0.9.5
@@ -11,9 +11,9 @@ Compared with 0.8.0 on npm. The full record is the [CHANGELOG](https://github.co
 
 **Your agent sees six tools.** The others are found with `dataverse_find_tools` and run through `dataverse_call_read`, `dataverse_call_write` or `dataverse_call_delete`. Calling one directly by name is refused, so update client rules that name tools (allow lists, approvals). `MCP_TOOLSET=all` brings the old list back.
 
-**Deletions are announced first.** You see the exact list, then it runs on your yes: your client's approval window if it has one, otherwise a one-time `planToken` valid for 10 minutes. The approval box starts ticked, so read the first lines before you accept. More in [Security](/security).
+**Deletions are announced first.** The first call returns the exact list. If your client has an approval window, it asks you; its box starts ticked, so read the first lines before you accept. Otherwise the agent gets a one-time `planToken`, valid for 10 minutes, and can send it back by itself without asking you. More in [Security](/security).
 
-**HTTP listens on `127.0.0.1` only.** 0.8.0 listened on every interface and allowed any browser origin. Another address needs a token.
+**HTTP listens on `127.0.0.1` by default.** 0.8.0 listened on every interface and allowed any browser origin. Another address needs a token.
 
 **Large results are cut** at 80,000 characters (`MCP_MAX_OUTPUT_CHARS`).
 

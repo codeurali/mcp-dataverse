@@ -2,7 +2,7 @@
 
 > A Model Context Protocol (MCP) server for Microsoft Dataverse. 163 tools (144 core and 19 MCP App bridge tools) to query, mutate and inspect Microsoft Dataverse from any MCP-compliant AI agent (GitHub Copilot in VS Code, Claude Desktop, Claude Code, Cursor, Windsurf, Codex CLI, Gemini CLI).
 
-By default the agent sees six tools: `dataverse_find_tools`, `dataverse_call_read`, `dataverse_call_write`, `dataverse_call_delete`, `dataverse_run_script` and `dataverse_open_app`. The others are found with `dataverse_find_tools` and run through the call tools. `MCP_TOOLSET=all` lists every tool. A deletion through `dataverse_call_delete` is announced first and runs on the user's yes. HTTP mode listens on `127.0.0.1` only unless configured otherwise.
+By default the agent sees six tools: `dataverse_find_tools`, `dataverse_call_read`, `dataverse_call_write`, `dataverse_call_delete`, `dataverse_run_script` and `dataverse_open_app`. The others are found with `dataverse_find_tools` and run through the call tools. `MCP_TOOLSET=all` lists every tool. A deletion through `dataverse_call_delete` is listed first. A client with an approval window (MCP elicitation) asks the user, its box ticked at start; without one, the agent can send the `planToken` back by itself, so the list is not proof that anyone agreed. HTTP mode listens on `127.0.0.1` only unless configured otherwise.
 
 ---
 
@@ -268,6 +268,8 @@ Then connect any MCP client that supports Streamable HTTP to `http://127.0.0.1:3
 ## All tools
 
 All tool names are prefixed with `dataverse_` (e.g. `dataverse_query`, `dataverse_create`).
+
+Corrections to the tool descriptions below, which are the ones shipped in 0.9.5: the all-or-nothing behaviour of `dataverse_create_multiple`, `dataverse_update_multiple`, `dataverse_upsert_multiple` and of batch changesets holds for standard tables only (elastic tables have no transaction and a call can partly succeed). A deletion is listed first; without an approval window in the client, the agent can send the `planToken` back by itself.
 
 <!-- BEGIN GENERATED:tools -->
 ### Auth (1)
