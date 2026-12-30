@@ -1,16 +1,32 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vitepress";
+
+// The only source of the version shown on the site: the package itself.
+const { version: VERSION } = JSON.parse(
+  readFileSync(new URL("../../package.json", import.meta.url), "utf-8"),
+) as { version: string };
 
 export default defineConfig({
   title: "MCP Dataverse",
   description:
-    "An MCP server that gives AI agents the real Dataverse schema and 100 tools to act on it. Works with VS Code, Claude, Cursor and more.",
+    "An MCP server for Dataverse: your agent sees six front tools that reach the real schema and the rest. Works with VS Code, Claude, Cursor and more.",
   base: "/mcp-dataverse/",
 
-  appearance: 'dark',
+  appearance: true,
+  vite: { define: { __PKG_VERSION__: JSON.stringify(VERSION) } },
   ignoreDeadLinks: true,
   cleanUrls: true,
   lastUpdated: true,
-  srcExclude: ["webmcp/**", "webmcp.backup-premerge/**", "_drafts/**", "node_modules/**"],
+  srcExclude: [
+    "_drafts/**",
+    "node_modules/**",
+    // Internal working documents: not part of the public site.
+    "analyses/**",
+    "adr/**",
+    "DECISIONS-LOG.md",
+    "_site/**",
+    ".jekyll-cache/**",
+  ],
   sitemap: { hostname: "https://codeurali.github.io/mcp-dataverse/" },
 
   transformHead({ pageData }) {
@@ -36,15 +52,6 @@ export default defineConfig({
   },
 
   head: [
-    ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
-    ["link", { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" }],
-    [
-      "link",
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap",
-      },
-    ],
     ["link", { rel: "icon", href: "/mcp-dataverse/favicon.svg", type: "image/svg+xml" }],
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
     [
@@ -57,7 +64,7 @@ export default defineConfig({
         applicationCategory: "DeveloperApplication",
         operatingSystem: "Windows, macOS, Linux (Node.js 20+)",
         description:
-          "An MCP server that gives AI agents the real Microsoft Dataverse schema and 100 tools to act on it.",
+          "An MCP server for Microsoft Dataverse: your agent sees six front tools that reach the real schema and the rest.",
         url: "https://codeurali.github.io/mcp-dataverse/",
         codeRepository: "https://github.com/codeurali/mcp-dataverse",
         license: "https://opensource.org/licenses/MIT",
@@ -71,6 +78,7 @@ export default defineConfig({
     siteTitle: "MCP Dataverse",
 
     nav: [
+      { text: "How it works", link: "/how-it-works" },
       { text: "Getting Started", link: "/getting-started" },
       { text: "Capabilities", link: "/capabilities" },
       { text: "Security", link: "/security" },
@@ -81,6 +89,7 @@ export default defineConfig({
           { text: "Authentication", link: "/authentication/" },
           { text: "Multi-Client Setup", link: "/multi-client-setup" },
           { text: "Use Cases", link: "/use-cases/" },
+          { text: "What's new", link: "/whats-new" },
           { text: "Roadmap", link: "/roadmap" },
         ],
       },
@@ -91,7 +100,10 @@ export default defineConfig({
       {
         text: "Getting Started",
         collapsed: false,
-        items: [{ text: "Installation & Setup", link: "/getting-started" }],
+        items: [
+          { text: "How it works", link: "/how-it-works" },
+          { text: "Installation & Setup", link: "/getting-started" },
+        ],
       },
       {
         text: "Authentication",
@@ -116,7 +128,7 @@ export default defineConfig({
           { text: "Inspecting Schema", link: "/use-cases/inspecting-schema" },
           { text: "Delta Sync", link: "/use-cases/delta-sync" },
           {
-            text: "Customizations",
+            text: "Solutions and customizations",
             link: "/use-cases/solutions-and-customizations",
           },
         ],
@@ -124,7 +136,10 @@ export default defineConfig({
       {
         text: "Security",
         collapsed: false,
-        items: [{ text: "Security and guardrails", link: "/security" }],
+        items: [
+          { text: "Security and guardrails", link: "/security" },
+          { text: "Customer-safe deployment", link: "/customer-safe-deployment" },
+        ],
       },
       {
         text: "Multi-Client Setup",
@@ -136,6 +151,7 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: "All Capabilities", link: "/capabilities" },
+          { text: "What's new", link: "/whats-new" },
           { text: "About and architecture", link: "/about" },
           { text: "Roadmap", link: "/roadmap" },
           { text: "Issues & Support", link: "/issues" },
@@ -160,14 +176,28 @@ export default defineConfig({
       text: "Edit this page on GitHub",
     },
 
-    footer: {
-      copyright:
-        'Copyright © 2026 <a href="https://www.linkedin.com/in/alitaggaz/">Ali Taggaz</a>',
-    },
   },
 
   markdown: {
     lineNumbers: true,
+    config(md) {
+      // Phones show each table row as a block: every cell names its column.
+      md.core.ruler.push("cell-labels", (state) => {
+        let heads: string[] = [];
+        let col = 0;
+        state.tokens.forEach((t, i) => {
+          if (t.type === "table_open") heads = [];
+          else if (t.type === "th_open") heads.push(state.tokens[i + 1]?.content.replace(/[`*]/g, "") ?? "");
+          else if (t.type === "tr_open") col = 0;
+          else if (t.type === "td_open") {
+            t.attrSet("data-label", heads[col++] ?? "");
+            // A short name in a cell is never broken; longer strings may wrap.
+            for (const c of state.tokens[i + 1]?.children ?? [])
+              if (c.type === "code_inline" && c.content.length <= 30 && !/\s/.test(c.content)) c.attrJoin("class", "nw");
+          }
+        });
+      });
+    },
     theme: {
       light: "github-light",
       dark: "github-dark",

@@ -1,337 +1,164 @@
-/* ============================================================
-   MCP Dataverse — documentation theme
-   Direction: precision instrument. Ink and ivory, one brass accent,
-   serif display type, mono for everything that is code.
-   ============================================================ */
+/* The approved look (design34, rounds 6 to 8): white or near-black, one green, Instrument Sans.
+   No tinted backgrounds: surfaces are the page colour, separated by lines. */
 
-/* ---------- Tokens: dark (default) ---------- */
+@font-face { font-family: IS; font-weight: 400; font-display: swap; src: url(./approved/fonts/instrument-sans-400.woff2) format('woff2'); }
+@font-face { font-family: IS; font-weight: 500; font-display: swap; src: url(./approved/fonts/instrument-sans-500.woff2) format('woff2'); }
+@font-face { font-family: IS; font-weight: 600; font-display: swap; src: url(./approved/fonts/instrument-sans-600.woff2) format('woff2'); }
+
 :root {
-  --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  --bg: #fff; --ink: #0c0d0e; --sub: #45494d; --line: #e4e5e7; --mute: #b9bdc2; --acc: #0a7048; --on: #fff;
 
-  --vp-font-family-base: var(--font-body);
-  --vp-font-family-mono: var(--font-mono);
+  --vp-font-family-base: IS, system-ui, sans-serif;
+  --vp-font-family-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-display: var(--vp-font-family-base);
+  --font-body: var(--vp-font-family-base);
+  --font-mono: var(--vp-font-family-mono);
 
   --vp-layout-max-width: 1600px;
-  --vp-nav-height: 64px;
+  --vp-nav-height: 72px;
+  --vp-sidebar-width: 304px;
 
-  /* Light: ivory paper, ink text, deep brass */
-  --vp-c-bg: #f6f2e9;
-  --vp-c-bg-alt: #f0ebe0;
-  --vp-c-bg-soft: #efe9dc;
-  --vp-c-bg-mute: #e7e0d0;
-  --vp-c-divider: #d8d0bd;
-  --vp-c-gutter: #e7e0d0;
-  --vp-c-text-1: #16181d;
-  --vp-c-text-2: #4d4f56;
-  --vp-c-text-3: #7b7a74;
+  --vp-c-bg: var(--bg);
+  --vp-c-bg-alt: var(--bg);
+  --vp-c-bg-soft: var(--bg);
+  --vp-c-bg-mute: var(--bg);
+  --vp-c-bg-elv: var(--bg);
+  --vp-c-divider: var(--line);
+  --vp-c-gutter: var(--line);
+  --vp-c-border: var(--mute);
+  --vp-c-text-1: var(--ink);
+  --vp-c-text-2: var(--sub);
+  --vp-c-text-3: var(--sub);
+  --vp-c-brand-1: var(--acc);
+  --vp-c-brand-2: var(--acc);
+  --vp-c-brand-3: var(--acc);
+  --vp-c-brand-soft: transparent;
 
-  --vp-c-brand-1: #8a6a2b;
-  --vp-c-brand-2: #755a22;
-  --vp-c-brand-3: #614a1a;
-  --vp-c-brand-soft: rgba(138, 106, 43, 0.10);
+  --vp-code-bg: transparent;
+  --vp-code-color: var(--ink);
+  --vp-code-block-bg: var(--bg);
+  --vp-code-block-divider-color: var(--line);
+  --vp-code-line-highlight-color: transparent;
 
-  --brand-gradient: var(--vp-c-brand-1);
+  --brand-gradient: var(--acc);
   --brand-glow: none;
-  --rule: rgba(22, 24, 29, 0.14);
+  --rule: var(--line);
 
-  --vp-code-bg: #e7e0d0;
-  --vp-code-block-bg: #efe9dc;
-  --vp-code-color: #2b2d33;
-  --vp-code-block-divider-color: #d8d0bd;
-
-  --demo-panel-bg: #efe9dc;
-  --demo-panel-border: #d8d0bd;
-  --demo-panel-header-bg: rgba(0, 0, 0, 0.03);
-  --demo-panel-header-border: rgba(0, 0, 0, 0.08);
-  --demo-panel-header-color: #5d5b54;
-  --demo-code-color: #2b2d33;
-  --demo-token-key: #6b4f17;
-  --demo-token-string: #2f5d50;
-  --demo-token-number: #8a3b2a;
-  --demo-token-bool: #8a3b2a;
-  --demo-token-comment: #8b887e;
+  --demo-panel-bg: var(--bg);
+  --demo-panel-border: var(--line);
+  --demo-panel-header-bg: var(--bg);
+  --demo-panel-header-border: var(--line);
+  --demo-panel-header-color: var(--sub);
+  --demo-code-color: var(--ink);
+  --demo-token-key: var(--ink);
+  --demo-token-string: var(--acc);
+  --demo-token-number: var(--acc);
+  --demo-token-bool: var(--acc);
+  --demo-token-comment: var(--sub);
 }
-
 .dark {
-  --vp-c-bg: #0b0d11;
-  --vp-c-bg-alt: #0e1116;
-  --vp-c-bg-soft: #12151b;
-  --vp-c-bg-mute: #181c24;
-  --vp-c-divider: #242932;
-  --vp-c-gutter: #0b0d11;
-  --vp-c-text-1: #ece7da;
-  --vp-c-text-2: #a8a699;
-  --vp-c-text-3: #74736b;
-
-  --vp-c-brand-1: #cdae6d;
-  --vp-c-brand-2: #b99a58;
-  --vp-c-brand-3: #a38646;
-  --vp-c-brand-soft: rgba(205, 174, 109, 0.11);
-
-  --rule: rgba(236, 231, 218, 0.13);
-
-  --vp-code-bg: #151922;
-  --vp-code-block-bg: #0e1116;
-  --vp-code-color: #e4dfd2;
-  --vp-code-block-divider-color: #242932;
-
-  --demo-panel-bg: #0e1116;
-  --demo-panel-border: #242932;
-  --demo-panel-header-bg: rgba(255, 255, 255, 0.025);
-  --demo-panel-header-border: rgba(255, 255, 255, 0.06);
-  --demo-panel-header-color: #a8a699;
-  --demo-code-color: #d9d4c6;
-  --demo-token-key: #cdae6d;
-  --demo-token-string: #9cc3b2;
-  --demo-token-number: #e0a58f;
-  --demo-token-bool: #e0a58f;
-  --demo-token-comment: #6c6b63;
+  --bg: #0d0e0f; --ink: #f4f5f5; --sub: #b4b8bb; --line: #292b2d; --mute: #4b4f53; --acc: #43c08a; --on: #06140d;
 }
 
-html { scroll-behavior: smooth; }
-body { font-feature-settings: 'cv11', 'ss01'; -webkit-font-smoothing: antialiased; }
+body { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 6px; }
 
-/* ---------- Document typography ---------- */
-.vp-doc h1,
-.vp-doc h2,
-.vp-doc h3 {
-  font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+/* Header */
+.VPNav, .VPNavBar, .VPNavBar .content-body, .VPNavBar .curtain::before, .VPLocalNav { background: var(--bg) !important; backdrop-filter: none !important; }
+.VPNavBar .divider { display: none; }
+.VPNavBarTitle .title { border: 0 !important; gap: 0; font-size: 1.0625rem; font-weight: 600; white-space: nowrap; }
+.brand-mark { width: 24px; height: 24px; margin-right: 10px; flex: none; color: var(--ink); fill: currentColor; }
+.ver { margin-left: 12px; font-size: .8125rem; font-weight: 500; color: var(--sub); border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; line-height: 1.6; }
+.VPNavBarMenuLink, .VPNavBarMenuGroup .text { font-size: .9375rem; font-weight: 400; color: var(--sub); }
+.VPNavBar .VPNavBarMenuLink, .VPNavBar .VPNavBarMenuGroup .button { padding: 0 10px; }
+.VPNavBarMenuLink:hover, .VPNavBarMenuGroup:hover .text { color: var(--ink) !important; }
+.VPNavBarMenuLink.active { color: var(--ink); font-weight: 600; }
+@media (min-width: 960px) {
+  .VPNavBar.has-sidebar .title { background: var(--bg); }
 }
-.vp-doc h1 { font-size: 2.5rem; line-height: 1.1; }
-.vp-doc h2 {
-  font-size: 1.75rem;
-  border-top: 1px solid var(--rule);
-  padding-top: 2rem;
-  margin-top: 3rem;
+/* Eight entries do not fit below 1280 px: the menu moves behind the button there. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .VPNavBar .VPNavBarMenu, .VPNavBar .VPNavBarAppearance, .VPNavBar .VPNavBarExtra, .VPNavBar .VPNavBarSocialLinks { display: none !important; }
+  .VPNavBar .VPNavBarHamburger { display: flex !important; margin-left: auto; }
+  .VPNavScreen { display: block !important; }
 }
-.vp-doc h3 { font-size: 1.3rem; }
-.vp-doc p, .vp-doc li { line-height: 1.7; }
-.vp-doc a { text-decoration-color: var(--rule); text-underline-offset: 3px; }
-.vp-doc a:hover { text-decoration-color: var(--vp-c-brand-1); }
-
-/* A single hairline above each page title, nothing more */
-.VPDoc .vp-doc h1:first-child::before {
-  content: '';
-  display: block;
-  height: 1px;
-  width: 40px;
-  background: var(--vp-c-brand-1);
-  margin-bottom: 1.25rem;
+@media (min-width: 1280px) and (max-width: 1365px) {
+  .VPNavBarMenuLink, .VPNavBarMenuGroup .button { padding: 0 7px !important; }
 }
 
-div[class*='language-'] {
-  border-radius: 4px;
-  border: 1px solid var(--vp-c-divider);
-}
-.vp-doc table { border-collapse: collapse; }
-.vp-doc th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
-.vp-doc tr, .vp-doc th, .vp-doc td { border-color: var(--vp-c-divider); }
-.vp-doc tr:nth-child(2n) { background: transparent; }
-.custom-block { border-radius: 4px; }
-
-/* ---------- Navigation ----------
-   One continuous bar on every page: the sidebar starts below it and the
-   default theme's sidebar "curtain" is removed, so there is no seam. */
-.VPNav { background: var(--vp-c-bg) !important; box-shadow: none !important; }
-.VPNav .divider, .VPNav .divider-line, .VPNavBar .divider { display: none !important; }
-.VPNavBar, .VPNavBar .content, .VPNavBar .content-body,
-.VPNavBar.has-sidebar .content, .VPNavBar.has-sidebar .content-body,
-.VPNavBar.has-sidebar .curtain {
-  background: transparent !important;
-  box-shadow: none !important;
-  border: 0 !important;
-}
-.VPNavBar .curtain, .VPNavBar.has-sidebar .content::before { display: none !important; }
-/* Same arrangement on every page: a centred container, logo left, menu right.
-   The default theme switches to a full-bleed bar when a sidebar is present. */
-.VPNavBar .wrapper { padding: 0 32px !important; }
-.VPNavBar .container { max-width: calc(var(--vp-layout-max-width) - 64px) !important; margin: 0 auto !important; }
-.VPNavBar.has-sidebar .title {
-  position: static !important;
-  width: auto !important;
-  padding: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-}
-.VPNavBar.has-sidebar .content { padding: 0 !important; flex-grow: 1; }
-.VPNavBar.has-sidebar .content-body { padding: 0 !important; }
-.VPNavBar::after {
-  content: '';
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 1px;
-  background: var(--rule);
-}
-.VPNavBarTitle .title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 500; letter-spacing: 0; gap: 10px; }
-.brand-mark { width: 26px; height: 26px; color: var(--vp-c-brand-1); flex: none; }
-.VPNavBarMenuLink, .VPNavBarMenuGroup { font-size: 0.85rem; font-weight: 450; }
-
-.VPSidebar {
-  --vp-sidebar-width: 296px;
-  top: var(--vp-nav-height) !important;
-  padding-top: 28px !important;
-  border-right: 1px solid var(--rule);
-  background: var(--vp-c-bg) !important;
-}
-.VPSidebar .curtain { display: none !important; }
-.VPSidebarItem .text { font-size: 0.86rem; }
-.VPDoc .aside { max-width: 220px; }
-
-.VPButton.brand {
-  background: var(--vp-c-brand-1) !important;
-  color: var(--vp-c-bg) !important;
-  border-radius: 2px;
-  border: 0 !important;
+/* Without a sidebar, the header sits in the same 1200 px column as the approved pages. */
+@media (min-width: 768px) {
+  .VPNavBar:not(.has-sidebar) .container { max-width: 1152px !important; }
 }
 
-/* ====================================================================
-   HOMEPAGE
-   ==================================================================== */
-.hp-root { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem 5rem; position: relative; }
+/* Sidebar */
+.VPSidebar, .VPSidebar .curtain { background: var(--bg) !important; }
+@media (min-width: 960px) { .VPSidebar { border-right: 1px solid var(--line); } }
+.VPSidebarItem.is-active > .item .text { color: var(--acc) !important; font-weight: 600; }
 
-.hp-mono {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--vp-c-text-3);
+/* Text pages */
+.vp-doc h1, .vp-doc h2, .vp-doc h3 { font-weight: 600; text-wrap: balance; }
+.vp-doc h1 { font-size: 2.625rem; line-height: 1.08; letter-spacing: -.035em; }
+.vp-doc h2 { font-size: 1.625rem; letter-spacing: -.02em; }
+.vp-doc h3 { font-size: 1.1875rem; }
+@media (min-width: 768px) { .vp-doc h1 { font-size: 3rem; line-height: 1.05; } }
+.vp-doc a { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--mute); text-underline-offset: 4px; }
+.vp-doc a:hover { color: var(--acc); text-decoration-color: var(--acc); }
+.vp-doc a.header-anchor { text-decoration: none; }
+.vp-doc :not(pre) > code { border: 1px solid var(--line); border-radius: 6px; overflow-wrap: break-word; }
+/* Tables are never wider than their column: the cells wrap. A name without a space stays whole. */
+.vp-doc table { display: table; width: 100%; overflow: visible; }
+.vp-doc td code, .vp-doc th code { white-space: normal; overflow-wrap: anywhere; }
+.vp-doc td code.nw { white-space: nowrap; overflow-wrap: normal; }
+/* No label is cut: the page outline and the sidebar wrap. */
+.VPDocAsideOutline .outline-link { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.4; padding: 4px 0; }
+.vp-doc div[class*='language-'] { border: 1px solid var(--line); border-radius: 14px; }
+.vp-doc table { font-size: .875rem; }
+.vp-doc th, .vp-doc td { padding: 8px 10px; }
+.vp-doc th, .vp-doc td { border-width: 0 0 1px; border-color: var(--line); background: var(--bg); text-align: left; vertical-align: top; }
+.vp-doc tr, .vp-doc tr:nth-child(2n) { background: var(--bg); border: 0; }
+.vp-doc .custom-block { background: var(--bg); border: 1px solid var(--mute); border-radius: 14px; color: var(--sub); }
+.VPButton.brand { background: var(--acc); color: var(--on); border-color: var(--acc); }
+
+/* Footer, as on the approved pages */
+.site-footer { border-top: 1px solid var(--line); background: var(--bg); position: relative; z-index: 1; }
+.site-footer div { max-width: 1200px; margin: 0 auto; padding: 18px 24px 28px; display: flex; justify-content: space-between; gap: 24px; font-size: .875rem; line-height: 1.5; color: var(--sub); }
+.site-footer a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.site-footer span:last-child { max-width: 34em; }
+@media (min-width: 960px) { .site-footer.with-sidebar { padding-left: var(--vp-sidebar-width); } }
+@media (min-width: 1600px) { .site-footer.with-sidebar { padding-left: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width)); } }
+@media (max-width: 760px) { .site-footer div { flex-direction: column; gap: 12px; padding-bottom: 48px; } }
+
+/* The title and its version badge get the whole sidebar column; the social icons stay inside the page. */
+@media (min-width: 960px) and (max-width: 1599px) {
+  .VPNavBar.has-sidebar .container > .title { width: var(--vp-sidebar-width) !important; padding: 0 16px 0 32px !important; }
+}
+.VPNavBar .VPNavBarSocialLinks, .VPNavBar .social-links { margin-right: 0 !important; }
+.vp-doc h1 code, .vp-doc h2 code, .vp-doc h3 code { font-size: .72em; }
+
+/* Phones: each row is a block, the name first, then its values. */
+@media (max-width: 639px) {
+  .vp-doc table, .vp-doc tbody, .vp-doc tr, .vp-doc td { display: block; width: 100%; }
+  .vp-doc thead { display: none; }
+  .vp-doc tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .vp-doc td { border: 0; padding: 2px 0; overflow-wrap: anywhere; }
+  .vp-doc td:first-child { font-weight: 600; }
+  .vp-doc td:empty { display: none; }
+  .vp-doc tr:has(td:nth-child(3)) td[data-label]:not(:first-child)::before { content: attr(data-label) ": "; color: var(--sub); }
 }
 
-/* ---------- Hero ---------- */
-.hp-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 3rem;
-  align-items: center;
-  padding: 5.5rem 0 4rem;
-}
-@media (max-width: 900px) {
-  .hp-hero { grid-template-columns: 1fr; padding-top: 3rem; }
-  .hp-hero-art { order: -1; max-width: 320px; margin: 0 auto; }
+/* Below 960 px the header stays on screen; a page without sidebar has no second bar. */
+@media (max-width: 959px) {
+  .VPNav { position: sticky !important; top: 0; }
+  .VPLocalNav { top: var(--vp-nav-height) !important; }
+  .VPLocalNav:not(.has-sidebar) { display: none !important; }
 }
 
-.hp-hero-eyebrow { display: block; margin-bottom: 1.75rem; }
+/* The home film: a label waits for its object. */
+.ap-home .stage .sb { transition: opacity .2s ease-out; }
+.ap-home .stage .sb.wait { opacity: 0; }
 
-.hp-hero-title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2.4rem, 5.2vw, 4.1rem);
-  line-height: 1.04;
-  letter-spacing: -0.022em;
-  margin: 0;
-  color: var(--vp-c-text-1);
+/* How it works: the cabinet fits the window, so Pause and Replay show without scrolling. */
+@media (min-width: 1100px) and (max-height: 1000px) {
+  .ap-how .loop .mid .stage { width: min(100%, calc((100vh - 440px) * 1.295)); margin: 0 auto; }
 }
-.hp-hero-title em { font-style: italic; color: var(--vp-c-brand-1); }
-
-.hp-hero-sub {
-  font-size: 1.05rem;
-  line-height: 1.7;
-  color: var(--vp-c-text-2);
-  max-width: 34rem;
-  margin: 1.75rem 0 0;
-}
-
-.hp-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 2.25rem; }
-
-.hp-btn-primary {
-  display: inline-flex; align-items: center;
-  padding: 0.75rem 1.5rem;
-  border-radius: 2px;
-  background: var(--vp-c-brand-1);
-  color: var(--vp-c-bg) !important;
-  font-weight: 600; font-size: 0.9rem;
-  text-decoration: none !important;
-  transition: background 0.2s;
-}
-.hp-btn-primary:hover { background: var(--vp-c-brand-2); }
-
-.hp-btn-ghost {
-  font-size: 0.9rem; font-weight: 500;
-  color: var(--vp-c-text-1) !important;
-  text-decoration: none !important;
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 2px;
-  transition: border-color 0.2s, color 0.2s;
-}
-.hp-btn-ghost:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1) !important; }
-
-.hp-hero-install { margin-top: 2rem; }
-.hp-hero-art { color: var(--vp-c-brand-1); }
-
-/* ---------- Proof strip ---------- */
-.hp-proof {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-}
-.hp-proof > div { padding: 2rem 1.5rem 2rem 0; }
-.hp-proof > div + div { padding-left: 1.75rem; border-left: 1px solid var(--rule); }
-.hp-proof .num {
-  font-family: var(--font-display);
-  font-size: clamp(2.6rem, 5vw, 3.8rem);
-  line-height: 1;
-  font-weight: 400;
-  color: var(--vp-c-text-1);
-  font-variant-numeric: lining-nums;
-}
-.hp-proof .num small { font-family: var(--font-display); font-style: italic; font-size: 0.42em; color: var(--vp-c-brand-1); margin-left: 0.3em; letter-spacing: 0; }
-.hp-proof .lbl { margin-top: 0.75rem; font-size: 0.9rem; line-height: 1.55; color: var(--vp-c-text-2); max-width: 22rem; }
-@media (max-width: 720px) {
-  .hp-proof { grid-template-columns: 1fr; }
-  .hp-proof > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
-}
-
-/* ---------- Sections ---------- */
-.hp-section { padding: 6rem 0 1rem; }
-.hp-section-head { display: grid; grid-template-columns: 220px 1fr; gap: 1rem 3rem; margin-bottom: 3rem; align-items: baseline; }
-@media (max-width: 800px) { .hp-section-head { grid-template-columns: 1fr; } }
-.hp-section-eyebrow { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--vp-c-brand-1); }
-.hp-section-title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  margin: 0;
-  border: 0 !important;
-  padding: 0 !important;
-}
-.hp-section-sub { grid-column: 2; margin: 0; color: var(--vp-c-text-2); max-width: 36rem; line-height: 1.65; }
-@media (max-width: 800px) { .hp-section-sub { grid-column: 1; } }
-
-/* ---------- Editorial list (replaces the card grid) ---------- */
-.hp-list { border-top: 1px solid var(--rule); }
-.hp-item {
-  display: grid;
-  grid-template-columns: 220px 1fr 1.2fr;
-  gap: 1rem 3rem;
-  padding: 1.75rem 0;
-  border-bottom: 1px solid var(--rule);
-  align-items: baseline;
-}
-@media (max-width: 800px) { .hp-item { grid-template-columns: 1fr; gap: 0.5rem; } }
-.hp-item .idx { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; color: var(--vp-c-text-3); }
-.hp-item h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 0; letter-spacing: -0.01em; border: 0; padding: 0; }
-.hp-item p { margin: 0; color: var(--vp-c-text-2); line-height: 1.7; font-size: 0.95rem; }
-
-/* ---------- Compatibility ---------- */
-.compat-section { padding: 4rem 0 0; }
-.compat-title { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--vp-c-text-3); margin: 0 0 1.25rem; }
-.compat-logos { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
-.compat-badge { font-size: 0.95rem; color: var(--vp-c-text-2); font-family: var(--font-display); font-size: 1.15rem; }
-.compat-badge + .compat-badge::before { content: '/'; margin-right: 2rem; color: var(--vp-c-divider); }
-
-/* ---------- Closing ---------- */
-.hp-cta { margin-top: 7rem; padding-top: 3rem; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem 3rem; align-items: end; }
-@media (max-width: 800px) { .hp-cta { grid-template-columns: 1fr; } }
-.hp-cta h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0; border: 0; padding: 0; }
-.hp-cta p { margin: 1rem 0 0; color: var(--vp-c-text-2); max-width: 30rem; line-height: 1.65; }
-.hp-cta-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
-
-/* ---------- Mobile nav / misc ---------- */
-.home-divider { display: none; }

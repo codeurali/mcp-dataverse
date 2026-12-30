@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import DefaultTheme from 'vitepress/theme'
-import LlmToggle from './components/LlmToggle.vue'
 import BrandMark from './components/BrandMark.vue'
+import SiteFooter from './SiteFooter.vue'
 
 const { Layout } = DefaultTheme
+const version = __PKG_VERSION__
 </script>
 
 <template>
@@ -11,8 +12,11 @@ const { Layout } = DefaultTheme
     <template #nav-bar-title-before>
       <BrandMark />
     </template>
-    <template #nav-bar-content-after>
-      <LlmToggle />
+    <template #nav-bar-title-after>
+      <span class="ver">v{{ version }}</span>
+    </template>
+    <template #layout-bottom>
+      <SiteFooter />
     </template>
   </Layout>
 </template>

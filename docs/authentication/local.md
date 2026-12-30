@@ -28,14 +28,17 @@ Authenticate as yourself using your Microsoft work account. No App Registration,
 
 ## First sign-in
 
-On first use, the MCP server prints:
+`npx mcp-dataverse install` signs you in at the end of the wizard. If you configured the server by hand, your first tool call returns an error message that contains the sign-in URL and a code (the code is also copied to your clipboard):
 
 ```
-To sign in, use a web browser to open https://microsoft.com/devicelogin
-and enter the code ABCD-EFGH to authenticate.
+First-time sign-in required to connect to Dataverse.
+
+  1. Open this URL in your browser:
+     https://microsoft.com/devicelogin
+  2. Enter the code: ABCD-EFGH
 ```
 
-Open the URL, enter the code, complete the sign-in. The token is cached in
+Open the URL, enter the code, complete the sign-in, then repeat your request. To sign in ahead of time from a terminal, run `npx -p mcp-dataverse mcp-dataverse-auth https://yourorg.crm.dynamics.com`. The token is cached in
 `~/.mcp-dataverse/msal-cache.json` and stays valid for approximately 90 days.
 
 ---
@@ -46,13 +49,7 @@ Open the URL, enter the code, complete the sign-in. The token is cached in
 npx mcp-dataverse doctor
 ```
 
-Expected:
-
-```
-✅ Config loaded — authMethod: device-code
-✅ Token acquired (device-code / cached)
-✅ WhoAmI OK → UserId: … | Org: …
-```
+Each check prints a pass or fail line (configuration, token, `WhoAmI`), and the command exits non-zero when one fails.
 
 ---
 

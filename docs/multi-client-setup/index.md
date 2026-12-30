@@ -5,7 +5,7 @@ description: Configure MCP Dataverse with VS Code Copilot, Claude Desktop, Curso
 
 # Multi-Client Setup
 
-How to configure **mcp-dataverse** with every major MCP client. Paste the relevant snippet into your client's config file and you're ready in under 5 minutes.
+Paste the snippet for your client into its config file.
 
 > **Prerequisites**: Node.js 20+, a Dataverse environment URL (`https://yourorg.crm.dynamics.com`).
 > For authentication setup, see [Authentication](/authentication).
@@ -62,6 +62,10 @@ The config file (`~/.mcp-dataverse/config.json`) contains:
 | `MCP_CONFIG_PATH`    | `~/.mcp-dataverse/config.json` | Path to config file                            |
 | `REQUEST_TIMEOUT_MS` | `30000`                        | HTTP timeout in ms                             |
 | `MAX_RETRIES`        | `3`                            | Retry count on transient errors                |
+| `MCP_READ_ONLY`      | `false`                        | `true` exposes only read-only tools and refuses every write |
+| `MCP_TOOLSET`        | six front tools                | `all` lists every tool                         |
+
+In every client the agent sees six front tools and reaches the others through them. If your client's allow list or your scripts name tools directly, set `MCP_TOOLSET=all`.
 
 ---
 
@@ -373,15 +377,7 @@ After modifying either file, **reload the window** (`Ctrl+Shift+P` → **Develop
 
 By default, each client spawns its own `mcp-dataverse` process via stdio. The HTTP transport lets you run **one shared server** that multiple clients connect to simultaneously.
 
-### When to use HTTP vs stdio
-
-|              | stdio (default)                          | HTTP (`--transport http`)                          |
-| ------------ | ---------------------------------------- | -------------------------------------------------- |
-| **Setup**    | Zero config — client manages the process | Start server manually, configure URL in clients    |
-| **Clients**  | One process per client                   | Multiple clients share one server                  |
-| **Auth**     | Each process authenticates independently | Single auth session, shared across connections     |
-| **Use case** | Single user, single editor               | Team dashboards, web tools, multi-editor workflows |
-| **Network**  | Local only (stdin/stdout)                | Local or remote (TCP)                              |
+Keep stdio for one editor on your own machine: the client starts the server for you. Use HTTP when several clients need to share one server and one sign-in. You start it yourself and give each client its URL.
 
 ### Start the HTTP server
 
@@ -392,14 +388,14 @@ npx mcp-dataverse --transport http --port 3001
 Output:
 
 ```
-MCP Dataverse HTTP server listening on http://localhost:3001/mcp
+MCP Dataverse HTTP server listening on http://127.0.0.1:3001/mcp
 ```
 
 The server exposes:
 
 - `POST /mcp` — Send JSON-RPC messages (Streamable HTTP MCP endpoint)
 - `GET /mcp` — Open an SSE stream of server notifications
-- `GET /health` — Health check (`{"status":"ok","version":"...","tools":100}`)
+- `GET /health` — Health check (`{"status":"ok","version":"...","tools":<count>}`)
 
 ### Architecture
 
@@ -414,7 +410,7 @@ The server exposes:
   "servers": {
     "mcp-dataverse": {
       "type": "http",
-      "url": "http://localhost:3001/mcp"
+      "url": "http://127.0.0.1:3001/mcp"
     }
   }
 }
@@ -427,7 +423,7 @@ The server exposes:
   "mcpServers": {
     "mcp-dataverse": {
       "type": "http",
-      "url": "http://localhost:3001/mcp"
+      "url": "http://127.0.0.1:3001/mcp"
     }
   }
 }
@@ -436,7 +432,7 @@ The server exposes:
 **Claude Code (CLI)**
 
 ```bash
-claude mcp add --transport http mcp-dataverse http://localhost:3001/mcp
+claude mcp add --transport http mcp-dataverse http://127.0.0.1:3001/mcp
 ```
 
 **Cursor** (`.cursor/mcp.json`)
@@ -445,7 +441,7 @@ claude mcp add --transport http mcp-dataverse http://localhost:3001/mcp
 {
   "mcpServers": {
     "mcp-dataverse": {
-      "url": "http://localhost:3001/mcp"
+      "url": "http://127.0.0.1:3001/mcp"
     }
   }
 }
@@ -457,13 +453,13 @@ claude mcp add --transport http mcp-dataverse http://localhost:3001/mcp
 {
   "mcpServers": {
     "mcp-dataverse": {
-      "url": "http://localhost:3001/mcp"
+      "url": "http://127.0.0.1:3001/mcp"
     }
   }
 }
 ```
 
-> **Security note**: With no setting, the HTTP server listens on **all network interfaces** and accepts every request without authentication. Anyone who can reach the port gets Dataverse access with the signed-in user's permissions. Before using HTTP mode, set `MCP_HTTP_SECRET` (clients then send it as a Bearer token) and `MCP_HTTP_REQUIRE_AUTH=true`, block the port in your firewall, and never expose the server directly to the internet. For remote access, place it behind a TLS reverse proxy. See [Security](/security).
+> **Security note**: The server listens on `127.0.0.1`. To reach it from another machine, set `MCP_HTTP_HOST` and `MCP_HTTP_SECRET` (or the Entra ID variables) and put TLS in front of it. Everyone who reaches it acts with the server's Dataverse permissions. See [Security](/security#hosted-mode-who-may-call-the-server).
 
 ---
 
@@ -488,8 +484,7 @@ For server deployment steps, see [Authentication — Managed Identity](/authenti
 
 VS Code auto-discovers the Entra auth server and performs a silent SSO sign-in.
 
-**Claude Desktop** — does not yet support dynamic Entra authentication. Use the static bearer
-secret (`MCP_HTTP_SECRET`) or a pre-obtained token until OAuth support is added.
+**Claude Desktop**: when `ENTRA_TENANT_ID` and `ENTRA_CLIENT_ID` are set, the static secret is not checked. Send an Entra token you obtained yourself, or run the server without those two variables and use `MCP_HTTP_SECRET`.
 
 **Cursor / Windsurf** — replace the `url` value with the hosted HTTPS URL (same format as local).
 Entra SSO depends on client support.

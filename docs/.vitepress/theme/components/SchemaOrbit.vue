@@ -26,7 +26,7 @@ const clients: Tag[] = [
   { id: 'vscode', label: 'VS Code', r: 140, deg: 25, w: 56 },
   { id: 'claude', label: 'Claude', r: 140, deg: 115, w: 50 },
   { id: 'cursor', label: 'Cursor', r: 140, deg: 205, w: 50 },
-  { id: 'studio', label: 'Copilot Studio', r: 140, deg: 295, w: 78 },
+  { id: 'studio', label: 'Windsurf', r: 140, deg: 295, w: 56 },
 ]
 const tables: Tag[] = [
   { id: 'account', label: 'account', r: 84, deg: 70, w: 46 },

@@ -7,6 +7,7 @@ export const icons: Record<string, string> = {
   relations: '<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h4a2 2 0 0 1 2 2v5"/>',
   actions: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
   batch: '<path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>',
+  bulk: '<path d="M5 7h14M5 12h14M5 17h14"/><path d="M3 4v16M21 4v16"/>',
   tracking: '<path d="M12 4 4 19h16z"/><path d="M12 10v4"/>',
   solutions: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
   impersonation: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 12h5m-2-2 2 2-2 2"/>',

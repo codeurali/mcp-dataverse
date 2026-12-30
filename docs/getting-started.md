@@ -1,175 +1,148 @@
 ---
 title: Getting Started
-description: Quick start guide for MCP Dataverse — install, configure, and connect in under 2 minutes.
+description: Install MCP Dataverse, sign in, and ask your agent a first question about your own data.
 ---
 
 # Getting Started
 
-Quick start guide for MCP Dataverse — an MCP server exposing 100 AI-callable tools for Microsoft Dataverse.
-
 ## Prerequisites
 
-- **Node.js 20+**
-- A **Dataverse environment** with a licensed user account (e.g. `https://yourorg.crm.dynamics.com`)
-- An MCP-compatible client (VS Code + Copilot, Claude Desktop, Cursor, etc.)
+- **Node.js 20 or later**
+- A **Dataverse environment URL** (for example `https://yourorg.crm.dynamics.com`) and a work account that can sign in to it
+- An MCP client: VS Code with Copilot, Claude Desktop, Claude Code, Cursor, Windsurf or another
 
-## Installation
+Start on a sandbox. Turn on [read-only mode](/security) until you know what you want the agent to change.
 
-### Recommended — Interactive CLI
+## Quickstart
+
+### 1. Install
 
 ```bash
 npx mcp-dataverse install
 ```
 
-The wizard will:
+The wizard asks where the server will run, your environment URL and how to sign in. It saves them to `~/.mcp-dataverse/config.json` and registers the server in VS Code when the `code` command is on your path.
 
-1. Ask whether to run locally (stdio) or as a hosted HTTP server
-2. Ask for your Dataverse environment URL and save it to `~/.mcp-dataverse/config.json`
-3. Ask for the authentication mode: device code (interactive) or client credentials. Managed identity is available through the hosted option
-4. Register the server in VS Code via `code --add-mcp`
-
-Other clients are configured by hand; see the [multi-client setup](/multi-client-setup/).
-
-### Manual Configuration
-
-Create `~/.mcp-dataverse/config.json`:
+For any other client, add this entry yourself. [Multi-client setup](/multi-client-setup/) has each client's file and format.
 
 ```json
 {
-  "environmentUrl": "https://yourorg.crm.dynamics.com",
-  "requestTimeoutMs": 30000,
-  "maxRetries": 3
+  "mcpServers": {
+    "dataverse": {
+      "command": "npx",
+      "args": ["-y", "mcp-dataverse"],
+      "env": { "DATAVERSE_ENV_URL": "https://yourorg.crm.dynamics.com" }
+    }
+  }
 }
 ```
 
-See the [multi-client setup](/multi-client-setup/) for client-specific configuration.
+### 2. Sign in
 
-## Configuration Options
+With device code, the wizard shows a Microsoft URL and a code, and copies the code to your clipboard. Open `https://microsoft.com/devicelogin`, paste the code and sign in. The token is cached encrypted and renewed silently.
 
-| Option             | Type   | Default | Description                                               |
-| ------------------ | ------ | ------- | --------------------------------------------------------- |
-| `environmentUrl`   | string | —       | Your Dataverse org URL (must be `https://*.dynamics.com`) |
-| `requestTimeoutMs` | number | `30000` | HTTP request timeout in milliseconds                      |
-| `maxRetries`       | number | `3`     | Retry count on transient errors (0–10)                    |
-| `readOnly`         | boolean | `false` | Expose only read-only tools and refuse every write (next release) |
-
-## Environment Variables
-
-All config values can be set via environment variables (useful for MCP client `env` blocks):
-
-| Variable             | Maps to                             |
-| -------------------- | ----------------------------------- |
-| `DATAVERSE_ENV_URL`  | `environmentUrl`                    |
-| `REQUEST_TIMEOUT_MS` | `requestTimeoutMs`                  |
-| `MAX_RETRIES`        | `maxRetries`                        |
-| `MCP_READ_ONLY`      | `readOnly` (`true` to enable)       |
-| `MCP_CONFIG_PATH`    | Path to a custom `config.json` file |
-
-**Priority**: environment variables > `MCP_CONFIG_PATH` > `~/.mcp-dataverse/config.json` > `./config.json`.
-
-## Authentication
-
-Three methods are supported — choose based on where the server runs:
-
-→ [Authentication overview & setup guide](/authentication)
-
-**Quick start (device code, local use):** authentication triggers on the first tool call.
-
-1. Check VS Code **Output** panel → **MCP** for a device code and sign-in URL
-2. Open `https://microsoft.com/devicelogin`, paste the code, and log in with your work account
-
-Tokens are cached encrypted (AES-256-GCM) and renewed silently (~90 days).
-
-## Running the Server
-
-### Stdio transport (default)
-
-Used by VS Code, Claude Desktop, Cursor, and most MCP clients:
+If you added the server by hand, your **first tool call** returns the same URL and code. Sign in, then ask again. You can also sign in ahead of time:
 
 ```bash
-npx mcp-dataverse
+npx -p mcp-dataverse mcp-dataverse-auth https://yourorg.crm.dynamics.com
 ```
 
-### HTTP transport
+For CI, containers or Azure hosting, use client credentials or a managed identity: see [authentication](/authentication/).
 
-For clients that connect over HTTP (or for shared/remote access):
+### 3. Ask something
+
+Restart your client, open the agent chat and try:
+
+- "Who am I in Dataverse?"
+- "List my custom tables."
+- "Show the columns of the contact table, then give me the five newest contacts."
+
+If a call fails, run [`doctor`](#diagnostics).
+
+## What your agent sees
+
+Six tools, not the whole list. It searches with `dataverse_find_tools`, then runs what it found through `dataverse_call_read`, `dataverse_call_write` or `dataverse_call_delete`. `dataverse_run_script` runs several steps in one call, and `dataverse_open_app` opens a screen in clients that show MCP Apps.
+
+If your client or your scripts expect every tool by name, set `MCP_TOOLSET=all`.
+
+## Deleting takes two steps
+
+`dataverse_call_delete` first deletes nothing. It answers with the exact list of what would go and a `planToken`. The agent shows you the list and, after your yes, sends the token back. A client with elicitation asks you itself and does both in one call. Without elicitation, the server can only prove the list reached the agent, not that you read it: see [Security](/security#what-is-not-protected).
+
+## Configuration options
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `environmentUrl` | string | none | Your Dataverse URL (must be `https://*.dynamics.com`) |
+| `authMethod` | string | `device-code` | `device-code`, `client-credentials` or `managed-identity` |
+| `readOnly` | boolean | `false` | Expose only read-only tools and refuse every write |
+| `deleteValidation` | string | `on` | Deletions through `dataverse_call_delete` are announced and need your yes; `off` deletes at once |
+| `requestTimeoutMs` | number | `30000` | Request timeout in milliseconds |
+| `maxRetries` | number | `3` | Retries on transient errors (0–10) |
+| `maxConcurrentRequests` | number | `50` | Most requests in flight to Dataverse (1–1000) |
+
+## Environment variables
+
+Use these in your client's `env` block.
+
+| Variable | What it sets |
+| --- | --- |
+| `DATAVERSE_ENV_URL` | `environmentUrl` |
+| `AUTH_METHOD` | `authMethod` |
+| `MCP_READ_ONLY` | `readOnly` (`true` to enable) |
+| `MCP_DELETE_VALIDATION` | `deleteValidation` (`on` by default, `off` for unattended use) |
+| `MCP_MAX_PLAN_ITEMS` | Most items one deletion may list (default 200) |
+| `MCP_REQUIRE_CONFIRMATION` | `requireConfirmation` (`true` to enable) |
+| `REQUEST_TIMEOUT_MS` | `requestTimeoutMs` |
+| `MAX_RETRIES` | `maxRetries` |
+| `MCP_MAX_CONCURRENT_REQUESTS` | `maxConcurrentRequests` |
+| `MCP_TOOLSET` | Which tools are listed: empty for the six front tools, `all`, a comma list of `core`, `data`, `schema`, `admin`, `bulk`, `apps`, or `customer` alone |
+| `MCP_CUSTOMER_SCOPE` | JSON text, required with `customer`: see [Customer-safe deployment](/customer-safe-deployment) |
+| `MCP_CODE_MODE` | What a script may do: `read`, `write` (default) or `delete` |
+| `MCP_CODE_MAX_WRITES` | Most write calls in one script (default 200) |
+| `MCP_MAX_OUTPUT_CHARS` | Where a large result is cut (default 80000 characters) |
+| `MCP_CONFIG_PATH` | Path to your own `config.json` |
+
+Order of priority: environment variables, then `MCP_CONFIG_PATH`, `~/.mcp-dataverse/config.json`, `./config.json`.
+
+## HTTP transport
+
+Clients start the server over stdio by default. To serve several clients, run it over HTTP:
 
 ```bash
-npx mcp-dataverse --transport http --port 3001
+npx mcp-dataverse --transport http --port 3000
 ```
 
-The MCP endpoint is available at `http://localhost:3001/mcp`.
+The endpoint is `http://localhost:3000/mcp`. `MCP_TRANSPORT=http` and `MCP_HTTP_PORT` do the same as the flags.
 
-## HTTP Transport
-
-The server can run in HTTP mode instead of stdio, which enables multi-client connections and browser-based access.
-
-### Starting the HTTP server
-
-Set the `MCP_TRANSPORT` environment variable to `http`:
-
-```bash
-MCP_TRANSPORT=http MCP_HTTP_PORT=3000 npx mcp-dataverse
-```
-
-Or pass the equivalent flags: `npx mcp-dataverse --transport http --port 3000`. Transport and port are not `config.json` keys.
-
-### Environment variables
+It listens on this machine only. To open it to a network, set `MCP_HTTP_HOST` and a secret, and read [Security](/security) first.
 
 | Variable | Default | Description |
-|----------|---------|-------------|
-| `MCP_HTTP_PORT` | `3000` | Port to listen on |
-| `MCP_HTTP_JSON_RESPONSE` | `true` | Enable JSON response mode (vs SSE streaming) |
-| `MCP_HTTP_SECRET` | *(none)* | Bearer token for authentication. If set, all `/mcp` requests must include `Authorization: Bearer <token>` |
-| `BEARER_TOKEN` | *(none)* | Deprecated alias for `MCP_HTTP_SECRET`. Use `MCP_HTTP_SECRET` in new setups. |
-| `MCP_HTTP_CORS_ORIGIN` | `*` | Allowed CORS origin. Set to your app origin (e.g. `http://localhost:5173`) when auth is enabled to restrict browser access. |
+| --- | --- | --- |
+| `MCP_HTTP_PORT` | `3000` | Port |
+| `MCP_HTTP_HOST` | `127.0.0.1` | Listen address. Anything else needs authentication, or `MCP_HTTP_ALLOW_UNAUTHENTICATED=true` |
+| `MCP_HTTP_SECRET` | none | If set, every `/mcp` request needs `Authorization: Bearer <secret>`. Not checked when the Entra ID variables are set |
+| `BEARER_TOKEN` | none | Old name of `MCP_HTTP_SECRET` |
+| `MCP_HTTP_CORS_ORIGIN` | none | The one browser origin allowed (`*` is ignored). Loopback origins need no setting |
+| `MCP_HTTP_JSON_RESPONSE` | `true` | JSON responses; `false` streams with SSE |
 
-### Authentication
-
-When `MCP_HTTP_SECRET` is set, every request to `/mcp` must include:
-```
-Authorization: Bearer your-secret-token
-```
-
-### Health check
-
-```
-GET /health
-```
-Returns `{"status":"ok","version":"...","tools":<count>}`. No authentication required.
-
-### Multi-client support
-
-Each client gets a dedicated MCP session identified by `mcp-session-id`. Sessions are automatically cleaned up on disconnect.
+`GET /health` answers `{"status":"ok","version":"...","tools":<count>}` without authentication. Each client gets its own session, identified by `mcp-session-id`.
 
 ## Diagnostics
-
-Run the built-in health check to verify your configuration and connectivity:
 
 ```bash
 npx mcp-dataverse doctor
 ```
 
-This checks:
+It checks the configuration, that the environment answers, the sign-in and a `WhoAmI` call. It prints a line per check and exits non-zero when one fails.
 
-- Configuration file validity
-- Dataverse environment reachability
-- Authentication token status
-- API connectivity (WhoAmI)
+## Next steps
 
-## Performance Tip
-
-MCP Dataverse ships **100 tools** to cover the full Dataverse API surface. Most AI models perform best with fewer tools loaded in context.
-
-> **Recommendation:** In VS Code, open the Chat panel and deselect the tools you don't need for your current task. This reduces noise and helps the agent pick the right tool faster.
->
-> You can also call `dataverse_suggest_tools` with a short description of what you want to do — it returns only the relevant tools.
-
-## Next Steps
-
-- [Multi-client setup](/multi-client-setup/) — configure VS Code, Claude Desktop, Cursor, and more
-- [Querying data](/use-cases/querying-data) — OData, FetchXML, search
-- [Inspecting schema](/use-cases/inspecting-schema) — tables, columns, relationships
-- [Managing records](/use-cases/managing-records) — CRUD, batch, associations
-- [Customizations](/use-cases/solutions-and-customizations)
-- [Delta sync](/use-cases/delta-sync) — change tracking for incremental sync
+- [Multi-client setup](/multi-client-setup/)
+- [Querying data](/use-cases/querying-data)
+- [Inspecting schema](/use-cases/inspecting-schema)
+- [Managing records](/use-cases/managing-records)
+- [Solutions and customizations](/use-cases/solutions-and-customizations)
+- [Delta sync](/use-cases/delta-sync)
+- [Security and guardrails](/security)
+- [What's new in 0.9.5](/whats-new)

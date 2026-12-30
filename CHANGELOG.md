@@ -5,6 +5,46 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — [Semantic V
 
 ---
 
+## [0.9.5] - 2026-12-30
+
+Compared with 0.8.0 as published on npm. The server now registers 163 tools (101 in 0.8.0); by default it lists 7 entry tools that reach them.
+
+### Read this before upgrading
+
+- **New default tool list.** `tools/list` now returns six front tools and one tool that serves the MCP Apps only: `dataverse_find_tools`, `dataverse_call_read`, `dataverse_call_write`, `dataverse_call_delete`, `dataverse_run_script`, `dataverse_open_app` and `dataverse_app_call`. The other tools are reached through them; calling one of them directly by name is refused. Client rules that name individual tools (allow lists, approvals) need updating.
+- **To get the old list back**, set `MCP_TOOLSET=all` (or `"toolset": "all"` in `config.json`): every tool is listed, as before. Narrower profiles: `core`, `data`, `schema`, `admin`, `bulk`, `apps`, or `customer` on its own.
+- **Deletions are announced first.** Through `dataverse_call_delete` and scripts, the exact list (names, counts, cascade warnings) is shown, then run on a yes: your client's approval window where it supports elicitation, otherwise a one-time `planToken` valid for 10 minutes. Without elicitation the server proves the agent received the list, not that you read it. `MCP_DELETE_VALIDATION=off`, for unattended use, lets direct `dataverse_call_delete` calls delete at once; deletions queued by a script are still announced and need approval.
+- **The approval box starts ticked.** In the approval window, Enter then Accept runs the deletion. Read the first lines, which give the size and the record names, before you accept.
+- **HTTP transport listens on `127.0.0.1` only** (0.8.0 listened on all interfaces and allowed any browser origin). Another address (`MCP_HTTP_HOST`) needs a token, or `MCP_HTTP_ALLOW_UNAUTHENTICATED=true`. `MCP_HTTP_CORS_ORIGIN=*` is ignored.
+- **Large results are cut** to 80,000 characters, row by row where the result is a list (`MCP_MAX_OUTPUT_CHARS`).
+- **Table metadata is cached for 10 minutes**, so a change made elsewhere can take that long to show (`MCP_METADATA_CACHE_TTL_MS`, `0` turns the cache off).
+
+### Added
+
+- **Code mode** (`dataverse_run_script`): the agent writes a short script and the server runs it, with up to 200 write calls, 500 calls in total and 30 seconds by default (one batch call can carry up to 1,000 operations). Changes run at once and are not rolled back. A script cannot delete unless `MCP_CODE_MODE=delete`, and its deletions are then announced. `MCP_CODE_MODE=read` forbids changes.
+- **29 MCP Apps, in the package.** 0.8.0 shipped no app files, so its panels could not open.
+- **More tools**, including solution export and import, bulk create, update, upsert and delete (with a read-only preview), data import, data quality, access diagnosis and assignment, automation health, configuration comparison and deployment checks.
+- **Settings:** `MCP_TOOLSET`, `MCP_REQUIRE_CONFIRMATION`, `MCP_CUSTOMER_SCOPE` (customer-safe profile), `MCP_CODE_MODE`, `MCP_CODE_MAX_WRITES`, `MCP_DELETE_VALIDATION`, `MCP_HTTP_HOST`, `MCP_MAX_CONCURRENT_REQUESTS`, `MCP_MAX_OUTPUT_CHARS`, `MCP_METADATA_CACHE_TTL_MS`, `MCP_OUTPUT_SCHEMA`.
+
+### Changed
+
+- The shared `outputSchema` is no longer attached to tools (`MCP_OUTPUT_SCHEMA=true` restores it); `structuredContent` is unchanged.
+- `dataverse_list_tables` returns one page at a time (`top`, `skip`).
+- `dataverse_list_custom_actions` returns custom APIs and custom process actions: `category`, `isPrivate`, `isReadOnly` and `asyncSupported` are gone; `kind`, `displayName`, `boundEntity` and others are new.
+- Announced deletions refuse argument keys the tool does not declare. An announced list holds at most 200 listed lines.
+- The server is built on MCP SDK 2.
+
+### Fixed
+
+- **No false "done".** A call or plan that touches several records reports done, failed, skipped and remaining, and stops at the first failure. A batch answered with HTTP 400 returns counts, including unknown ones. A bulk delete job is "submitted", never "done". In a script, a write with any unknown part stops the script.
+- **Search** reads the documented answer of Dataverse search and reports an error instead of 0 results when it cannot; the personal data map says when its search was incomplete or a list was cut.
+- **`fetchAll`** returns all pages, and says so when it could not.
+- **Downloads** up to 700,000 bytes come back whole; larger files are refused with their size. Binary upload and download keep the file's bytes.
+- A publish that stayed locked out now fails. `keepODataAnnotations`, `formattedValues` paging, `searchMode`, workflow and plug-in step filters and capability counts do what they say.
+- The token cache is written atomically; an unreadable cache starts a new sign-in.
+
+---
+
 ## [0.8.0] - 2026-12-13
 
 ### Added

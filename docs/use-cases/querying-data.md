@@ -5,6 +5,8 @@ description: OData queries, FetchXML, paginated retrieval, and full-text search 
 
 # Querying Data
 
+With the default tool list, each request on this page is the `arguments` of `dataverse_call_read`, `dataverse_call_write` or `dataverse_call_delete`.
+
 Tools for reading data from Dataverse: OData queries, FetchXML, paging, and full-text search.
 
 > All query tools have `readOnlyHint: true` — they never modify data.
@@ -29,10 +31,9 @@ Query a single table using OData operators (`$filter`, `$select`, `$orderby`, `$
 
 ```json
 {
-  "summary": "Retrieved 10 records from accounts",
+  "summary": "10 records returned from accounts",
   "data": {
-    "count": 10,
-    "records": [
+    "value": [
       { "name": "Contoso Ltd", "revenue": 5000000, "telephone1": "+1-555-0100" }
     ]
   },
@@ -83,9 +84,9 @@ Use FetchXML when you need aggregations, multi-entity joins, or operators not av
 
 ```json
 {
-  "summary": "FetchXML returned 5 records",
+  "summary": "5 records returned via FetchXML",
   "data": {
-    "records": [{ "accountname": "Contoso Ltd", "total": 42 }]
+    "value": [{ "accountname": "Contoso Ltd", "total": 42 }]
   },
   "suggestions": [
     "Use dataverse_query for simple OData reads",
@@ -125,10 +126,11 @@ Automatically follows OData `@odata.nextLink` to retrieve all matching records a
 
 ```json
 {
-  "summary": "Retrieved 8,342 contacts across 2 pages",
+  "summary": "8342 records retrieved across 2 pages from contacts",
   "data": {
+    "records": [],
     "totalRetrieved": 8342,
-    "records": []
+    "pageCount": 2
   },
   "suggestions": []
 }
