@@ -121,7 +121,7 @@ Create-or-update a record without knowing its GUID — match by alternate key in
 
 ## Deleting Records — `dataverse_delete`
 
-Permanently deletes a record. **Irreversible.** With the default tool list it runs through `dataverse_call_delete`, which shows the exact list first and waits for your yes. `confirm: true` is also required.
+Permanently deletes a record. **Irreversible.** With the default tool list it runs through `dataverse_call_delete`, which returns the exact list first. A client with an approval window asks you (its box starts ticked); without one, the agent can send the token back by itself. `confirm: true` is also required.
 
 ```json
 {
@@ -168,7 +168,7 @@ Removes a link between two records. It needs `confirm: true` and, with the defau
 
 ## Bulk Operations — `dataverse_create_multiple`, `update_multiple`, `upsert_multiple`, `bulk_delete`
 
-For many records of one table, the bulk tools use Dataverse's `CreateMultiple`, `UpdateMultiple` and `UpsertMultiple` messages instead of one request per record. Each call takes 1 to 1,000 records of one table, and the whole call rolls back if any record fails. Use them instead of `dataverse_batch_execute` when every record is the same kind of operation on the same table. The table must support the message: custom tables and many standard tables do, so try a small call first.
+For many records of one table, the bulk tools use Dataverse's `CreateMultiple`, `UpdateMultiple` and `UpsertMultiple` messages instead of one request per record. Each call takes 1 to 1,000 records of one table, and on a standard table the whole call rolls back if any record fails. [Elastic tables](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bulk-operations) have no transaction: a call can partly succeed, so check which records were written. Use them instead of `dataverse_batch_execute` when every record is the same kind of operation on the same table. The table must support the message: custom tables and many standard tables do, so try a small call first.
 
 ### Example: Create contacts
 
@@ -262,7 +262,7 @@ Executes up to 1000 operations in a single HTTP `$batch` request.
 }
 ```
 
-With `useChangeset: true`, all operations are atomic — if one fails, all are rolled back.
+With `useChangeset: true` the writes form one transaction on standard tables: if one fails, all are rolled back. Elastic tables have no transaction.
 
 **Response:**
 
@@ -294,7 +294,7 @@ A batch that contains a `DELETE` runs through `dataverse_call_delete`.
 }
 ```
 
-> GET requests are excluded from changesets. Only POST, PATCH, DELETE are wrapped in atomic transactions.
+> GET requests are excluded from changesets. Only POST, PATCH and DELETE go into the changeset, which is one transaction on standard tables only.
 
 ---
 

@@ -13,6 +13,16 @@ By default your agent sees six of them: `dataverse_find_tools`, `dataverse_call_
 
 For every tool's parameters, safety hints and an example request, see the [reference on GitHub](https://github.com/codeurali/mcp-dataverse/blob/master/CAPABILITIES.md); for worked examples, see the [Use Cases](/use-cases) section.
 
+## Which number is which
+
+| Number | What it counts |
+| --- | --- |
+| 6 | Front tools your agent sees by default (the server lists a seventh that only the MCP Apps use) |
+| 149 | Tools your agent can use through them: 91 read, 42 create or change, 16 delete, remove or overwrite |
+| 145 | Of those, available with the default setup: 4 need the [customer profile](/customer-safe-deployment) |
+| 14 | Tools that only the MCP App screens call |
+| 163 | All tools defined: 149 + 14. The same total is 144 core and 19 MCP App bridge tools |
+
 ---
 
 ## Tool Summary

@@ -17,7 +17,7 @@ MCP Dataverse holds no privileges of its own. Every call runs under a Microsoft 
 | :------ | :------ | :----- |
 | Read-only mode | `MCP_READ_ONLY=true` | Only the <!--sync:readOnly-->105<!--/sync--> read-only tools are exposed; every other call is refused |
 | Confirmation tokens | `MCP_REQUIRE_CONFIRMATION=true` | Destructive tools (delete, delete file, delete column, update table, bulk delete, solution import, undo of a spreadsheet import) refuse to run unless called with a single-use `confirmationToken` (valid 10 minutes, kept in memory) that their preview tool issued for exactly the same arguments. It proves the operation was previewed, not that a person looked at it: the Action Review panel is where the human decides |
-| Announced deletions | on by default (`MCP_DELETE_VALIDATION`) | `dataverse_call_delete` shows the [exact list](#announced-deletions) first and runs it only on a yes |
+| Announced deletions | on by default (`MCP_DELETE_VALIDATION`) | `dataverse_call_delete` returns the [exact list](#announced-deletions) first; a yes in the approval window runs it, or, without a window, the token the agent sends back |
 | Code mode | `MCP_CODE_MODE=read`, `write` (default) or `delete` | What a script may do |
 | Strict inbound auth | `MCP_HTTP_REQUIRE_AUTH=true` | The HTTP server refuses to start without a shared secret or Entra ID JWT validation |
 | Token cache encryption | automatic | AES-256-GCM, per-install salted key, file mode `0600` (see [credentials](#where-credentials-are-stored)) |
@@ -94,7 +94,7 @@ Of the 149 tools, 91 only read, 42 create or change, 16 delete or overwrite. The
 - **Bulk delete.** A query with no condition is refused unless you pass `allowUnfiltered=true`. Records deleted before a failure stay deleted.
 - **Input.** Every call is validated with Zod; table and relationship names must match a safe pattern.
 - **Queries.** 25 rows by default, at most 50 without a filter. `top` stops at 5,000 and paging at 50,000 records.
-- **Batches.** At most 1,000 operations. `useChangeset` makes the writes atomic. The `*_multiple` tools roll back as a whole.
+- **Batches.** At most 1,000 operations. On standard tables, `useChangeset` makes the writes one transaction and a `*_multiple` call rolls back as a whole. [Elastic tables](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bulk-operations) have no transaction: a call can partly succeed.
 - **Output.** Results are cut to 80,000 characters (`MCP_MAX_OUTPUT_CHARS`, 2,000 to 900,000).
 - **Metadata cache.** Table metadata is kept 10 minutes (`MCP_METADATA_CACHE_TTL_MS`, `0` turns the cache off).
 - **Retries.** 30 second timeout. Throttling is retried with backoff; a 504 or network error only when a replay is safe.
@@ -110,7 +110,7 @@ With the default `entry` profile, `dataverse_call_delete` never deletes on the f
 - A client with elicitation asks you directly and runs only on an explicit yes. `confirm: true` does not replace that yes.
 - In that approval window the box starts ticked, so Enter then Accept runs the deletion. Read the size and the record names first.
 - Several deletions go in `calls`, under one approval.
-- Deletions queued by a script are announced and need approval too.
+- Deletions queued by a script are listed the same way, with the same approval window and the same limit without one.
 - `MCP_DELETE_VALIDATION=off` (config `deleteValidation`) makes direct `dataverse_call_delete` calls delete at once. It is meant for unattended use: set it on purpose.
 
 There is no plan when:
@@ -129,7 +129,7 @@ With `dataverse_run_script` the agent writes a short script and the server runs 
 - A script makes at most 500 calls, 200 of them writes (`MCP_CODE_MAX_WRITES`). One batch call can carry up to 1,000 operations.
 - It runs for at most 30 seconds.
 - Changes apply at once and are **not rolled back**.
-- Deletions are refused unless `MCP_CODE_MODE=delete`; they are then queued, listed and need your yes.
+- Deletions are refused unless `MCP_CODE_MODE=delete`; they are then queued and listed, and run like any announced deletion: on your yes in the approval window, or, without one, when the agent sends the token back.
 - `MCP_CODE_MODE=read`, or read-only mode, forbids changes.
 
 ---
@@ -144,7 +144,7 @@ With `dataverse_run_script` the agent writes a short script and the server runs 
 
 Plan around these limits.
 
-- **There is no per-tool allowlist.** By default the agent sees six front tools, but outside read-only mode they reach all 149, including those that delete. If an identity may delete records, the agent can ask to. Use read-only mode, limit the identity, narrow the profile (`MCP_TOOLSET`), or choose which front tools your MCP client allows. A client rule that names an individual tool has no effect under the default list.
+- **There is no per-tool allowlist.** By default the agent sees six front tools, but outside read-only mode they reach 145 of the 149, including those that delete (the four customer tools need the [customer profile](/customer-safe-deployment)). If an identity may delete records, the agent can ask to. Use read-only mode, limit the identity, narrow the profile (`MCP_TOOLSET`), or choose which front tools your MCP client allows. A client rule that names an individual tool has no effect under the default list.
 - **`confirm` guards against model mistakes, not against a determined caller.** Anyone who can call the server can pass `confirm: true`. Batch requests, the bulk tools (including `bulk_delete`), solution import, `delete_file`, custom actions, record sharing (`grant_access`, `revoke_access`), `create_table` and `create_relationship` do not use `confirm`. A batch can contain deletes.
 - **A script writes without asking.** Up to 200 write calls run with one approval of the script itself, or none if your client allows the tool, and they are not rolled back.
 - **Annotations are advisory** outside read-only mode: a client decides whether to act on them.

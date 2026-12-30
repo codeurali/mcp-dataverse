@@ -232,7 +232,7 @@
 :where(.ap-how) .fast .bx img{width:100%;height:auto}
 @media(min-width:1100px) and (max-width:1199px){:where(.ap-how) .loop{grid-template-columns:400px minmax(0,1fr) 124px}}
 @media(max-width:1099px){:where(.ap-how) .loop{grid-template-columns:minmax(0,1fr);gap:20px;max-width:640px}
-:where(.ap-how) .mid{order:-1;margin:0 -12px}
+:where(.ap-how) .mid{margin:0 -12px}
 :where(.ap-how) .mid .who3{bottom:-4px}
 :where(.ap-how) .back{left:0;top:72%}
 :where(.ap-how) .target{display:flex;align-items:center;gap:16px;text-align:left}

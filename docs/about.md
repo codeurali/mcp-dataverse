@@ -34,9 +34,9 @@ It targets one case: an MCP server that wraps an existing API or CLI. An MCP ser
 
 | Principle | In this server |
 | :-------- | :------------- |
-| Tools | <!--sync:core-->144<!--/sync--> core tools, reached through six front tools. `MCP_TOOLSET=all` lists every tool. |
+| Tools | <!--sync:core-->144<!--/sync--> core tools, reached through six front tools. `MCP_TOOLSET=all` lists every tool. [Which number is which](/capabilities#which-number-is-which). |
 | Structured results | Core tools return the `{ summary, data, suggestions, warnings }` envelope as text and as MCP `structuredContent`, so clients can consume typed results. A shared `outputSchema` is available with `MCP_OUTPUT_SCHEMA=true` but is off by default: it was identical on every tool and made up about half of the tool list payload. |
-| Explicit safety | Tools declare read-only and destructive annotations, and <!--sync:confirm-->14<!--/sync--> operations require `confirm: true`. Deletions are announced and wait for your yes. The limits of that protection are spelled out in [Security and guardrails](/security). |
+| Explicit safety | Tools declare read-only and destructive annotations, and <!--sync:confirm-->14<!--/sync--> operations require `confirm: true`. Deletions are listed first. A client with an approval window asks you; without one, the agent can send the token back by itself: see [Security and guardrails](/security#what-is-not-protected). |
 | Validated input | Zod schemas on tool inputs, with safe identifier patterns for table and relationship names. |
 | Bounded output | Query caps, paging and a hard ceiling on records per call. |
 | One source of truth | One tool registry is the single catalogue. The server, the counts on this site and the [tool reference](https://github.com/codeurali/mcp-dataverse/blob/master/CAPABILITIES.md) are generated from it, so published numbers come from the registry rather than from memory. |

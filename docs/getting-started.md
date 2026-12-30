@@ -21,7 +21,7 @@ Start on a sandbox. Turn on [read-only mode](/security) until you know what you 
 npx mcp-dataverse install
 ```
 
-The wizard asks where the server will run, your environment URL and how to sign in. It saves them to `~/.mcp-dataverse/config.json` and registers the server in VS Code when the `code` command is on your path.
+The wizard first asks how you connect: its default is **1, a hosted HTTP server**, so choose **2 (stdio)** to run the server on your machine. It then asks for your environment URL, which must be on `*.dynamics.com`, and how to sign in. It saves them to `~/.mcp-dataverse/config.json` and registers the server in VS Code when the `code` or `code-insiders` command is on your PATH. Otherwise it prints the entry to paste.
 
 For any other client, add this entry yourself. [Multi-client setup](/multi-client-setup/) has each client's file and format.
 
@@ -31,11 +31,16 @@ For any other client, add this entry yourself. [Multi-client setup](/multi-clien
     "dataverse": {
       "command": "npx",
       "args": ["-y", "mcp-dataverse"],
-      "env": { "DATAVERSE_ENV_URL": "https://yourorg.crm.dynamics.com" }
+      "env": {
+        "DATAVERSE_ENV_URL": "https://yourorg.crm.dynamics.com",
+        "MCP_READ_ONLY": "true"
+      }
     }
   }
 }
 ```
+
+This entry is read-only: every write is refused. When you want the agent to make changes, remove `MCP_READ_ONLY` and restart the client. The wizard does not set it: add it to the entry yourself if you want to start read-only.
 
 ### 2. Sign in
 
@@ -67,7 +72,7 @@ If your client or your scripts expect every tool by name, set `MCP_TOOLSET=all`.
 
 ## Deleting takes two steps
 
-`dataverse_call_delete` first deletes nothing. It answers with the exact list of what would go and a `planToken`. The agent shows you the list and, after your yes, sends the token back. A client with elicitation asks you itself and does both in one call. Without elicitation, the server can only prove the list reached the agent, not that you read it: see [Security](/security#what-is-not-protected).
+`dataverse_call_delete` first deletes nothing. It answers with the exact list of what would go and a `planToken`. A client with an approval window (elicitation) asks you itself, with its box ticked at start, and does both in one call. Without one, the agent is told to show you the list and send the token back after your yes, but it can send it back without asking: the server only proves that the list reached the agent. See [Security](/security#what-is-not-protected).
 
 ## Configuration options
 
@@ -76,7 +81,7 @@ If your client or your scripts expect every tool by name, set `MCP_TOOLSET=all`.
 | `environmentUrl` | string | none | Your Dataverse URL (must be `https://*.dynamics.com`) |
 | `authMethod` | string | `device-code` | `device-code`, `client-credentials` or `managed-identity` |
 | `readOnly` | boolean | `false` | Expose only read-only tools and refuse every write |
-| `deleteValidation` | string | `on` | Deletions through `dataverse_call_delete` are announced and need your yes; `off` deletes at once |
+| `deleteValidation` | string | `on` | Deletions through `dataverse_call_delete` are listed first: approved in the client's window where it has one, otherwise by the token the agent sends back; `off` deletes at once |
 | `requestTimeoutMs` | number | `30000` | Request timeout in milliseconds |
 | `maxRetries` | number | `3` | Retries on transient errors (0–10) |
 | `maxConcurrentRequests` | number | `50` | Most requests in flight to Dataverse (1–1000) |
@@ -134,7 +139,20 @@ It listens on this machine only. To open it to a network, set `MCP_HTTP_HOST` an
 npx mcp-dataverse doctor
 ```
 
-It checks the configuration, that the environment answers, the sign-in and a `WhoAmI` call. It prints a line per check and exits non-zero when one fails.
+It checks the configuration, that the environment answers, the sign-in and a `WhoAmI` call. It prints a line per check and exits non-zero when one fails. It does not test the HTTP transport: for that, request `/health` on your server.
+
+## Updating
+
+Put `mcp-dataverse@latest` in your client's `args` and restart the client. `npx mcp-dataverse@latest update` updates nothing: it checks that the configuration file exists and prints the latest changes. Coming from 0.8.0, read [What's new](/whats-new) first: the default tool list changed.
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| `Authentication timed out after 5 minutes` | Make the call again and enter the new code before it expires |
+| `No account found in cache after authentication` | Sign in again with `npx -p mcp-dataverse mcp-dataverse-auth <your environment URL>` |
+| The server does not appear in your client | Check the entry in the client's configuration file, then restart the client. [Multi-client setup](/multi-client-setup/) has each file and format |
+| A call returns 401 or 403 | 401: sign in again. 403: your user lacks the security role for that table or action |
 
 ## Next steps
 

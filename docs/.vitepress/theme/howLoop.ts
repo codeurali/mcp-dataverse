@@ -216,7 +216,8 @@ export function howLoop(el: HTMLElement, dark: boolean): () => void {
     o.disconnect()
     if (!chosen) play()
   }, { threshold: 0.6 })
-  if (!reduced) observer.observe($('.stage'))
+  // on narrow screens the panel comes first, so it starts the play
+  if (!reduced) observer.observe($(narrow.matches ? '.panels' : '.stage'))
 
   return () => {
     gone = true

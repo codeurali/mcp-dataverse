@@ -46,4 +46,4 @@ Active testers who report bugs will be credited in the [Changelog](https://githu
 
 ## Documentation fixes
 
-The documentation lives in the public repository under `docs/`, and every page has an "Edit this page on GitHub" link. A pull request that fixes a typo, a command or an out-of-date statement is welcome. For code, open an issue instead: the source is not published, so changes to the server go through the maintainer.
+The documentation lives in the public repository under `docs/`, and each documentation page has an "Edit this page on GitHub" link. Home, How it works and Proof have none: their text is in `docs/.vitepress/theme/approved/`. A pull request that fixes a typo, a command or an out-of-date statement is welcome. For code, open an issue instead: the source is not published, so changes to the server go through the maintainer.
