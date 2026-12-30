@@ -41,16 +41,14 @@ Generate a client secret: **App Registration → Certificates & secrets → New 
 ## Step 2 — Create the Application User in Dataverse
 
 ```bash
-pac admin application register --application-id <clientId>
-
 pac admin assign-user \
   --environment https://yourorg.crm.dynamics.com \
   --user <clientId> \
-  --role "System Administrator" \
+  --role "<your minimal custom role>" \
   --application-user
 ```
 
-> Use a dedicated security role with minimum required privileges in production.
+> Give the application user a custom security role with rights on the tables the agent uses, and nothing more: Read, plus Create, Write or Delete only where it must change data.
 
 ---
 
@@ -85,13 +83,7 @@ $env:AZURE_CLIENT_SECRET = "<secret>"        # PowerShell
 npx mcp-dataverse doctor
 ```
 
-Expected:
-
-```
-✅ Config loaded — authMethod: client-credentials
-✅ Token acquired (client-credentials)
-✅ WhoAmI OK → UserId: … | Org: …
-```
+Each check prints a pass or fail line (configuration, token, `WhoAmI`), and the command exits non-zero when one fails.
 
 ---
 
@@ -100,5 +92,5 @@ Expected:
 | Error | Cause | Fix |
 |:------|:------|:----|
 | `AADSTS7000215: Invalid client secret` | Secret wrong or expired | Regenerate in **Entra ID → App Registrations → Certificates & secrets** |
-| `Principal user is missing` | App User not created in Dataverse | Run `pac admin application register` |
+| `Principal user is missing` | App User not created in Dataverse | Run `pac admin assign-user` with `--application-user` (step 2) |
 | `User does not have required privileges` | Security role missing | Add required privileges to the role assigned to the App User |

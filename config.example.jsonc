@@ -47,6 +47,7 @@
 //   AZURE_CLIENT_ID                     clientId
 //   AZURE_CLIENT_SECRET                 clientSecret  (recommended over config file)
 //   AZURE_MANAGED_IDENTITY_CLIENT_ID    managedIdentityClientId
+//   MCP_DELETE_VALIDATION               deleteValidation  (on | off; off deletes without announcing)
 //   REQUEST_TIMEOUT_MS                  requestTimeoutMs
 //   MAX_RETRIES                         maxRetries
 //   MCP_TRANSPORT                       http | stdio

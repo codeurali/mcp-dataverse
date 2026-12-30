@@ -5,6 +5,8 @@ description: Explore Dataverse table definitions, columns, relationships, option
 
 # Inspecting Schema
 
+With the default tool list, each request on this page is the `arguments` of `dataverse_call_read`, `dataverse_call_write` or `dataverse_call_delete`.
+
 Tools for exploring Dataverse table definitions, columns, relationships, option sets, and alternate keys.
 
 > All schema tools have `readOnlyHint: true` — they only read metadata.
@@ -31,17 +33,21 @@ Returns all tables in the environment. Custom tables only by default.
 
 ```json
 {
-  "summary": "24 tables (custom only) found.",
+  "summary": "2 of 2 tables (custom only), rows 1-2.",
   "data": [
     {
-      "logicalName": "account",
-      "displayName": "Account",
-      "entitySetName": "accounts"
+      "LogicalName": "new_project",
+      "DisplayName": "Project",
+      "EntitySetName": "new_projects",
+      "IsCustomEntity": true,
+      "IsManaged": false
     },
     {
-      "logicalName": "new_project",
-      "displayName": "Project",
-      "entitySetName": "new_projects"
+      "LogicalName": "new_task",
+      "DisplayName": "Task",
+      "EntitySetName": "new_tasks",
+      "IsCustomEntity": true,
+      "IsManaged": false
     }
   ],
   "suggestions": [
@@ -49,6 +55,8 @@ Returns all tables in the environment. Custom tables only by default.
   ]
 }
 ```
+
+One call returns one page. When more tables match, the summary gives the next `skip`. `filter` narrows by name and `top` sets the page size.
 
 > With `includeSystemTables: true`, expect 1700+ tables. Use this sparingly.
 
@@ -90,7 +98,7 @@ Returns full column definitions: logical names, display names, data types, requi
         "AttributeType": "Money"
       },
       {
-        "LogicalName": "_parentaccountid_value",
+        "LogicalName": "parentaccountid",
         "DisplayName": "Parent Account",
         "AttributeType": "Lookup",
         "Targets": ["account"]
@@ -109,7 +117,7 @@ Returns full column definitions: logical names, display names, data types, requi
 | Field           | Meaning                                                    |
 | --------------- | ---------------------------------------------------------- |
 | `EntitySetName` | Use this in `dataverse_query` and `dataverse_get`          |
-| `LogicalName`   | Column name for `$select`, `$filter`, and record data      |
+| `LogicalName`   | Column name. Read a lookup as `_<name>_value` in `$select` and `$filter` |
 | `RequiredLevel` | `ApplicationRequired` = mandatory when creating records    |
 | `AttributeType` | Data type: String, Money, Lookup, DateTime, Picklist, etc. |
 | `Targets`       | For Lookups — which tables the lookup can reference        |
@@ -154,9 +162,10 @@ Returns 1:N, N:1, and N:N relationship definitions for a table.
     ],
     "manyToOne": [
       {
-        "SchemaName": "account_primary_contact",
+        "SchemaName": "contact_customer_accounts",
         "ReferencedEntity": "account",
-        "ReferencingAttribute": "parentcustomerid"
+        "ReferencingAttribute": "parentcustomerid",
+        "ReferencingEntityNavigationPropertyName": "parentcustomerid_account"
       }
     ],
     "manyToMany": [
@@ -170,7 +179,9 @@ Returns 1:N, N:1, and N:N relationship definitions for a table.
 }
 ```
 
-Use the `SchemaName` as the `relationshipName` parameter in [`dataverse_associate`](managing-records.md#associating-nn-relationships) and `dataverse_disassociate`.
+To set a lookup, write its navigation property: `"parentcustomerid_account@odata.bind": "/accounts(<guid>)"`.
+
+Use the `SchemaName` as the `relationshipName` parameter in [`dataverse_associate`](managing-records.md#associating-n-n-relationships-—-dataverse-associate) and `dataverse_disassociate`.
 
 ---
 
@@ -211,7 +222,7 @@ Get option values for a specific column on a specific table:
 
 ## Alternate Keys — `dataverse_get_entity_key`
 
-Returns alternate key definitions for a table — needed for [`dataverse_upsert`](managing-records.md#upserting-with-alternate-keys).
+Returns alternate key definitions for a table — needed for [`dataverse_upsert`](managing-records.md#upserting-with-alternate-keys-—-dataverse-upsert).
 
 ```json
 {
@@ -223,18 +234,24 @@ Returns alternate key definitions for a table — needed for [`dataverse_upsert`
 
 ```json
 {
-  "summary": "Alternate keys for account",
-  "data": [
-    {
-      "SchemaName": "new_accountnumber_key",
-      "KeyAttributes": ["new_accountnumber"],
-      "EntityKeyIndexStatus": "Active"
-    }
-  ]
+  "summary": "1 alternate keys for account",
+  "data": {
+    "tableName": "account",
+    "keys": [
+      {
+        "schemaName": "new_AccountNumberKey",
+        "logicalName": "new_accountnumberkey",
+        "keyAttributes": ["new_accountnumber"],
+        "isCustomizable": true,
+        "indexStatus": "Active"
+      }
+    ],
+    "count": 1
+  }
 }
 ```
 
-> Only keys with `EntityKeyIndexStatus: "Active"` can be used for upsert operations.
+> Only keys with `indexStatus: "Active"` can be used for upsert operations.
 
 ---
 

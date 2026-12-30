@@ -78,6 +78,11 @@ Set environment variables in **App Service → Settings → Environment variable
 | `ENTRA_AUDIENCE` | Same GUID as `ENTRA_CLIENT_ID` — **not** `api://…` |
 | `ENTRA_REQUIRED_SCOPE` | `DataverseAccess` |
 | `MCP_PUBLIC_URL` | `https://your-app.azurewebsites.net` |
+| `MCP_TRANSPORT` | `http` |
+| `MCP_HTTP_HOST` | `0.0.0.0` |
+| `MCP_HTTP_REQUIRE_AUTH` | `true` |
+
+Since 0.9.5 the server listens on `127.0.0.1` unless you set `MCP_HTTP_HOST`. On any other address it refuses to start without authentication, which the `ENTRA_` values provide. It listens on port 3000 (`MCP_HTTP_PORT`): point the App Service or Container App at that port.
 
 > `ENTRA_AUDIENCE` must be the bare GUID. Setting it to `api://…` causes HTTP 401 on every
 > inbound request.
@@ -92,7 +97,10 @@ az webapp config appsettings set \
     ENTRA_CLIENT_ID="<appId>" \
     ENTRA_AUDIENCE="<appId>" \
     ENTRA_REQUIRED_SCOPE="DataverseAccess" \
-    MCP_PUBLIC_URL="https://your-app.azurewebsites.net"
+    MCP_PUBLIC_URL="https://your-app.azurewebsites.net" \
+    MCP_TRANSPORT="http" \
+    MCP_HTTP_HOST="0.0.0.0" \
+    MCP_HTTP_REQUIRE_AUTH="true"
 ```
 
 `config.json` on the server:
@@ -108,14 +116,13 @@ az webapp config appsettings set \
 
 ```bash
 az webapp identity assign --name YOUR_APP_NAME --resource-group YOUR_RG
-# Copy the principalId from the output
-
-pac admin application register --application-id <principalId>
+# Copy the principalId from the output, then get its client ID
+az ad sp show --id <principalId> --query appId -o tsv
 
 pac admin assign-user \
   --environment https://yourorg.crm.dynamics.com \
-  --user <principalId> \
-  --role "System Administrator" \
+  --user <clientId> \
+  --role "<your minimal custom role>" \
   --application-user
 ```
 
@@ -173,11 +180,13 @@ Expected: HTTP 200 with MCP `initialize` response.
 
 ## Troubleshooting
 
-| Symptom | Cause | Fix |
+A rejected token gets `401 {"error":"Unauthorized"}`; the reason is in the server log.
+
+| Symptom or log line | Cause | Fix |
 |:--------|:------|:----|
-| 401 `JWTClaimValidationFailed: unexpected "aud"` | `ENTRA_AUDIENCE` set to `api://…` | Change to the bare GUID |
-| 401 `JWTExpired` | Token expired | Re-obtain token |
-| 401 `Required scope not present` | Scope name mismatch | Verify scope name in App Registration |
+| `unexpected "aud" claim value` | `ENTRA_AUDIENCE` is unset or `api://…` | Set it to the bare GUID |
+| `"exp" claim timestamp check failed` | Token expired | Get a new token |
+| `Required scope … not present` | Scope name mismatch | Verify scope name in App Registration |
 | VS Code "Failed to discover auth server" | `MCP_PUBLIC_URL` missing or wrong | Set to the public HTTPS URL of the App Service |
 | Consent prompt appears (should be silent) | VS Code not in pre-authorized list | Add VS Code app ID to **Expose an API → Authorized client applications** |
-| 403 on Dataverse calls | Managed Identity not registered as App User | Run `pac admin application register` + assign role |
+| 403 on Dataverse calls | The managed identity has no application user or role in Dataverse | Run `pac admin assign-user` with its client ID (step 3) |

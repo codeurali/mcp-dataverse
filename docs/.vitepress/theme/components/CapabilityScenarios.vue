@@ -19,13 +19,15 @@
     </div>
 
     <div class="cap-footer">
-      <span>100 tools across 28 categories.</span>
+      <span>{{ caps.totals.tools }} tools across {{ caps.totals.categories }} categories.</span>
       <a href="/mcp-dataverse/capabilities">Browse the full reference →</a>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import caps from '../capabilities.generated.json'
+
 interface Capability {
   id: string
   icon: string
@@ -69,9 +71,9 @@ const capabilities: Capability[] = [
       <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
     </svg>`,
     title: 'Migrate and update at scale',
-    desc: 'Up to 1,000 create, update or delete operations in one atomic batch. Build data migration scripts at the speed of a conversation.',
+    desc: 'Up to 1,000 operations in one batch request, with changesets for atomic groups, or up to 1,000 records of one table per bulk create, update or upsert call. Data migrations at the speed of a conversation.',
     prompt: 'Archive all Leads from the 2022 campaign and reassign their open Tasks',
-    tools: ['batch_execute', 'create', 'update', 'upsert', 'assign'],
+    tools: ['batch_execute', 'create_multiple', 'update_multiple', 'upsert_multiple', 'bulk_delete'],
   },
   {
     id: 'security',

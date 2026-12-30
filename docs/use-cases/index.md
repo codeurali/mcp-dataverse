@@ -5,14 +5,14 @@ description: Practical guides for common Dataverse scenarios — querying data, 
 
 # Use Cases
 
-Practical guides for common Dataverse scenarios with MCP Dataverse.
+With the default tool list, each request on this page is the `arguments` of `dataverse_call_read`, `dataverse_call_write` or `dataverse_call_delete`.
 
-Each guide shows real tool calls with input/output examples you can adapt to your environment.
+Practical guides for common Dataverse scenarios with MCP Dataverse.
 
 | Guide | Description |
 |:------|:------------|
 | [Querying Data](/use-cases/querying-data) | OData, FetchXML, pagination, full-text search |
 | [Inspecting Schema](/use-cases/inspecting-schema) | Tables, columns, relationships, option sets, alternate keys |
-| [Managing Records](/use-cases/managing-records) | Create, update, delete, upsert, batch, associations |
+| [Managing Records](/use-cases/managing-records) | Create, update, delete, upsert, batch and bulk operations, associations |
 | [Delta Sync](/use-cases/delta-sync) | Incremental sync with change tracking tokens |
-| [Customizations](/use-cases/solutions-and-customizations) | Publishing, plugins, custom actions, environment variables, workflows |
+| [Solutions and customizations](/use-cases/solutions-and-customizations) | Solution list, export and import, publishing, plugins, custom actions, environment variables, workflows |

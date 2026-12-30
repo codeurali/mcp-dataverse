@@ -5,6 +5,8 @@ description: Incremental Dataverse synchronization using change tracking and del
 
 # Delta Sync
 
+With the default tool list, each request on this page is the `arguments` of `dataverse_call_read`, `dataverse_call_write` or `dataverse_call_delete`.
+
 Incremental data synchronization using Dataverse change tracking.
 
 ## Overview
@@ -12,8 +14,6 @@ Incremental data synchronization using Dataverse change tracking.
 The `dataverse_change_detection` tool uses Dataverse's built-in change tracking (delta queries) to detect new, modified, and deleted records since a previous sync point. This avoids re-querying entire tables on every sync cycle.
 
 > **Prerequisite**: Change tracking must be enabled on the target table in Dataverse settings (**Tables → Properties → Track changes**).
-
-Annotations: `readOnlyHint: true`, `idempotentHint: true`.
 
 ---
 
@@ -52,7 +52,7 @@ On the first call, pass `deltaToken: null` to get an initial snapshot and receiv
 }
 ```
 
-> Store `nextDeltaToken` — you'll need it for all subsequent calls.
+One call reads one page, and the tool cannot fetch the next one. A table larger than one page therefore gives no token: `nextDeltaToken` is `null`, you have only the first page, and this tool cannot sync that table.
 
 ---
 
@@ -82,7 +82,7 @@ Pass the stored `deltaToken` to retrieve only changes since the last sync:
         "modifiedon": "2025-06-16T14:20:00Z"
       }
     ],
-    "deleted": [{ "accountid": "old11111-..." }],
+    "deleted": [{ "id": "old11111-..." }],
     "nextDeltaToken": "8;pagingcookie=...updated..."
   },
   "suggestions": [
@@ -96,7 +96,7 @@ Fields in the response:
 | Field            | Description                                     |
 | ---------------- | ----------------------------------------------- |
 | `newAndModified` | Records created or updated since the last token |
-| `deleted`        | IDs of records deleted since the last token     |
+| `deleted`        | `{"id": ...}` for each record deleted since then |
 | `nextDeltaToken` | Token for the next incremental call             |
 
 ---
@@ -121,20 +121,20 @@ The `deltaToken` is your sync bookmark. Store it in a database, file, or environ
 
 ### Handle deletions
 
-The `deleted` array contains only record IDs (no other fields). Your sync logic should remove or mark these records as deleted in your target system.
+Each entry of `deleted` is `{"id": ...}` and nothing else. Your sync logic should remove or mark these records as deleted in your target system.
 
 ### Recurring sync pattern
 
 A typical integration loop:
 
-1. **First run**: call with `deltaToken: null` → process all records → store `nextDeltaToken`
+1. **First run**: call with `deltaToken: null` → process the records → store `nextDeltaToken` if it is not `null`
 2. **Each subsequent run**: call with stored token → process changes → update stored token
 3. **On error**: retry with the same token (the call is idempotent)
 4. **Token expired**: if the token is too old (typically after 90 days), Dataverse returns an error — fall back to a full initial sync
 
 ### Combine with batch for writes
 
-When syncing changes to another system, use [`dataverse_batch_execute`](managing-records.md#batch-operations) to push multiple updates efficiently.
+When syncing changes to another system, use [`dataverse_batch_execute`](managing-records.md#batch-operations-—-dataverse-batch-execute) to push multiple updates efficiently.
 
 ---
 
@@ -145,7 +145,7 @@ When syncing changes to another system, use [`dataverse_batch_execute`](managing
 | Table must have change tracking enabled | Enable in Dataverse table properties                       |
 | Token expiry                            | Tokens may expire after extended periods (~90 days)        |
 | No field-level change detail            | You get the full record, not which specific fields changed |
-| Deleted records                         | Only IDs are returned — no other field data                |
+| Deleted records                         | Only `{"id": ...}` is returned                |
 
 ---
 

@@ -1,63 +1,84 @@
 ---
 title: Capabilities
-description: Full reference of all 100 MCP Dataverse tools, 4 resource types, and guided workflow templates.
+description: Full reference of all 163 MCP Dataverse tools, 4 resource types, and guided workflow templates.
 ---
 
 # Full Capabilities Reference
 
-> **Version**: 0.7.10 | **API Version**: Dataverse Web API v9.2 | **Transport**: stdio · HTTP/SSE
+> **Version**: 0.9.5 | **API Version**: Dataverse Web API v9.2 | **Transport**: stdio · Streamable HTTP
 
-100 tools (81 core and 19 MCP App bridge tools) · 4 resources · 5 prompts across 28 categories.
+163 tools (144 core and 19 MCP App bridge tools) · 4 resources · 5 prompts across 48 categories.
 
-For detailed input/output examples, see the [Use Cases](/use-cases) section.
+By default your agent sees six of them: `dataverse_find_tools`, `dataverse_call_read`, `dataverse_call_write`, `dataverse_call_delete`, `dataverse_run_script` and `dataverse_open_app`. It finds the others with the first and runs them through the call tools. `MCP_TOOLSET=all` lists every tool by name.
+
+For every tool's parameters, safety hints and an example request, see the [reference on GitHub](https://github.com/codeurali/mcp-dataverse/blob/master/CAPABILITIES.md); for worked examples, see the [Use Cases](/use-cases) section.
 
 ---
 
 ## Tool Summary
 
-| #   | Category                | Count  | Tools                                                                                                                                                                                       |
-| :-- | :---------------------- | :----- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | **Auth**                | 1      | `whoami`                                                                                                                                                                                    |
-| 2   | **Metadata**            | 9      | `list_tables`, `get_table_metadata`, `get_relationships`, `list_global_option_sets`, `get_option_set`, `get_entity_key`, `get_attribute_option_set`, `update_entity`, `resolve_entity_name` |
-| 3   | **Query**               | 3      | `query`, `execute_fetchxml`, `retrieve_multiple_with_paging`                                                                                                                                |
-| 4   | **CRUD**                | 6      | `get`, `create`, `update`, `delete`, `upsert`, `assign`                                                                                                                                     |
-| 5   | **Relations**           | 4      | `associate`, `associate_bulk`, `disassociate`, `query_associations`                                                                                                                         |
-| 6   | **Actions & Functions** | 6      | `execute_action`, `execute_function`, `execute_bound_action`, `execute_bound_function`, `list_dependencies`, `retrieve_dependencies_for_delete`                                             |
-| 7   | **Batch**               | 1      | `batch_execute`                                                                                                                                                                             |
-| 8   | **Change Tracking**     | 1      | `change_detection`                                                                                                                                                                          |
-| 9   | **Solutions**           | 2      | `publish_customizations`, `create_sitemap`                                                                                                                                                  |
-| 10  | **Impersonation**       | 1      | `impersonate`                                                                                                                                                                               |
-| 11  | **Customization**       | 4      | `list_custom_actions`, `list_plugin_steps`, `set_workflow_state`, `list_connection_references`                                                                                              |
-| 12  | **Environment**         | 4      | `get_environment_variable`, `set_environment_variable`, `create_environment_variable`, `environment_capabilities`                                                                           |
-| 13  | **Trace**               | 2      | `get_plugin_trace_logs`, `get_workflow_trace_logs`                                                                                                                                          |
-| 14  | **Search**              | 1      | `search`                                                                                                                                                                                    |
-| 15  | **Audit**               | 1      | `get_audit_log`                                                                                                                                                                             |
-| 16  | **Quality**             | 1      | `detect_duplicates`                                                                                                                                                                         |
-| 17  | **Annotations**         | 2      | `get_annotations`, `create_annotation`                                                                                                                                                      |
-| 18  | **Users**               | 2      | `list_users`, `get_user_roles`                                                                                                                                                              |
-| 19  | **RBAC**                | 7      | `list_roles`, `assign_role_to_user`, `remove_role_from_user`, `assign_role_to_team`, `get_role_privileges`, `add_role_privileges`, `replace_role_privileges`                                |
-| 20  | **Views**               | 1      | `list_views`                                                                                                                                                                                |
-| 21  | **Files**               | 2      | `upload_file_column`, `download_file_column`                                                                                                                                                |
-| 22  | **Org**                 | 2      | `list_business_units`, `list_teams`                                                                                                                                                         |
-| 23  | **Workflows**           | 4      | `list_workflows`, `get_workflow`, `list_guides`, `get_guide`                                                                                                                                |
-| 24  | **Assistance**          | 2      | `suggest_tools`, `list_tool_tags`                                                                                                                                                           |
-| 25  | **Attributes**          | 4      | `create_attribute`, `update_attribute`, `delete_attribute`, `create_lookup_attribute`                                                                                                       |
-| 26  | **Schema (write)**      | 2      | `create_table`, `create_relationship`                                                                                                                                                       |
-| 27  | **Record Access**       | 4      | `check_record_access`, `grant_access`, `revoke_access`, `merge_records`                                                                                                                     |
-| 28  | **Web Resources**       | 2      | `create_web_resource`, `set_table_icon`
-|     | **Total (core)**        | **81** |
+<!-- BEGIN GENERATED:summary-table -->
+- **Auth**: `whoami`
+- **Metadata**: `list_tables`, `get_table_metadata`, `get_relationships`, `list_global_option_sets`, `get_option_set`, `get_entity_key`, `get_attribute_option_set`, `resolve_entity_name`, `update_entity`
+- **Query**: `query`, `execute_fetchxml`, `retrieve_multiple_with_paging`
+- **CRUD**: `get`, `create`, `update`, `delete`, `upsert`, `assign`
+- **Relations**: `associate`, `associate_bulk`, `disassociate`, `query_associations`
+- **Actions & Functions**: `execute_action`, `execute_function`, `execute_bound_action`, `execute_bound_function`, `list_dependencies`, `retrieve_dependencies_for_delete`, `analyze_impact`
+- **Batch**: `batch_execute`
+- **Bulk operations**: `create_multiple`, `update_multiple`, `upsert_multiple`, `preview_bulk_delete`, `bulk_delete`, `preview_write`, `preview_data_fix`, `apply_data_fix`, `undo_data_fix`
+- **Change Tracking**: `change_detection`
+- **Solutions**: `list_solutions`, `list_solution_components`, `export_solution`, `preview_solution_import`, `import_solution`, `get_async_operation`, `publish_customizations`, `create_sitemap`, `check_solution_deployment`
+- **Impersonation**: `impersonate`
+- **Customization**: `list_custom_actions`, `list_plugin_steps`, `set_workflow_state`, `list_connection_references`
+- **Environment**: `get_environment_variable`, `set_environment_variable`, `create_environment_variable`, `environment_capabilities`
+- **Trace**: `get_plugin_trace_logs`, `get_workflow_trace_logs`
+- **Search**: `search`
+- **Audit**: `get_audit_log`
+- **Quality**: `detect_duplicates`
+- **Annotations**: `get_annotations`, `create_annotation`
+- **Users**: `list_users`, `get_user_roles`
+- **RBAC**: `list_roles`, `assign_role_to_user`, `remove_role_from_user`, `assign_role_to_team`, `get_role_privileges`, `add_role_privileges`, `replace_role_privileges`, `compare_effective_rights`
+- **Views**: `list_views`
+- **Files**: `upload_file_column`, `download_file_column`, `delete_file`
+- **Org**: `list_business_units`, `list_teams`
+- **Workflows & Guides**: `list_workflows`, `get_workflow`, `list_guides`, `get_guide`
+- **Automation health**: `check_automation_health`
+- **Assistance**: `suggest_tools`, `list_tool_tags`
+- **Attributes**: `create_attribute`, `update_attribute`, `delete_attribute`, `create_lookup_attribute`
+- **Schema (write)**: `create_table`, `create_relationship`
+- **Record Access**: `check_record_access`, `grant_access`, `revoke_access`, `merge_records`, `diagnose_record_access`
+- **Security Audit**: `audit_environment_security`
+- **Data Quality**: `data_quality_report`
+- **Adoption Dashboard**: `adoption_dashboard`
+- **Record Timeline**: `record_timeline`
+- **Visibility Matrix**: `visibility_matrix`
+- **Acceptance Run**: `validate_acceptance_script`, `run_acceptance_step`, `acceptance_report`, `cleanup_acceptance_run`
+- **Operation Pipeline**: `explain_operation_pipeline`
+- **Data Dictionary**: `build_data_dictionary`
+- **Web Resources & Table Icons**: `create_web_resource`, `set_table_icon`
+- **Environment settings**: `review_environment_settings`, `preview_environment_change`, `apply_environment_change`
+- **Migration window**: `preview_migration_window`, `open_migration_window`, `close_migration_window`, `migration_window_status`
+- **Spreadsheet import**: `preview_import`, `apply_import`, `undo_import`
+- **Guided record entry**: `describe_entry_form`, `preview_record_entry`, `create_entry`
+- **Access assignment**: `preview_access_assignment`, `apply_access_assignment`, `undo_access_assignment`
+- **Environment cleanup**: `scan_environment_cleanup`, `preview_cleanup`, `apply_cleanup`
+- **Personal data map**: `map_personal_data`
+- **Test data**: `preview_test_data`, `apply_test_data`, `preview_purge_test_data`, `purge_test_data`
+- **Config snapshot and diff**: `take_config_snapshot`, `compare_config_snapshots`, `list_config_snapshots`
+- **Customer space**: `customer_list_records`, `customer_get_record`, `customer_preview_update`, `customer_apply_update`
+
+**144 core tools.**
+<!-- END GENERATED:summary-table -->
 
 All tool names are prefixed with `dataverse_` (e.g., `dataverse_query`, `dataverse_create`).
 
-On top of the 81 core tools, 19 bridge tools serve five interactive MCP Apps: table browser, FetchXML workbench, plugin trace viewer, schema explorer and RBAC inspector. They are called by the app interfaces rather than by the agent directly, and they return machine-facing JSON.
+On top of the <!--sync:core-->144<!--/sync--> core tools, <!--sync:app-->19<!--/sync--> bridge tools open and serve the interactive MCP Apps, 29 of them in the package. They return JSON meant for the screens.
 
 ---
 
-## Architecture Overview
+## Validation and retries
 
-<ArchitectureTree />
-
-All tool handlers validate inputs with **Zod** before calling the Dataverse Web API. Auth tokens are cached and refreshed proactively; transient errors (429, 503, 504) are retried with exponential backoff.
+All tool handlers validate inputs with **Zod** before calling the Dataverse Web API. Auth tokens are cached and refreshed proactively; transient errors are retried with exponential backoff.
 
 ---
 
@@ -94,7 +115,7 @@ Five built-in prompt templates guide AI agents through complex multi-step Datave
 
 ### Structured Outputs
 
-Every tool returns a consistent structure:
+Every core tool returns a consistent structure, as text and as MCP `structuredContent`:
 
 ```json
 {
@@ -114,9 +135,12 @@ When an error has a well-known root cause, tools also include an `errorCategory`
 
 ### Guardrails
 
-- **Destructive operations** (`delete`, `update_entity`) require `confirm: true`
+- **Explicit confirmation:** <!--sync:confirm-->14<!--/sync--> tools (record and association deletion, role and privilege changes, column and table changes, record merging) require `confirm: true`. <!--sync:destructive-->20<!--/sync--> tools declare `destructiveHint: true`.
+- **Read-only mode:** `MCP_READ_ONLY=true` exposes only the <!--sync:readOnly-->105<!--/sync--> read-only tools and refuses every other call.
 - **Query guardrails** warn about missing `$select`, missing `$filter`, and large result sets
-- **RBAC operations** are idempotent — assigning an already-assigned role returns `"already_assigned"` instead of an error
+- **RBAC operations** are idempotent: assigning an already-assigned role returns `"already_assigned"` instead of an error
+
+See [Security and guardrails](/security) for the full list and for what is not protected.
 
 ### ETag Support
 
@@ -124,7 +148,7 @@ When an error has a well-known root cause, tools also include an `errorCategory`
 
 ### Impersonation
 
-Any tool can be executed on behalf of another user via `dataverse_impersonate`, using the `MSCRMCallerId` header. Requires `prvActOnBehalfOfAnotherUser` privilege.
+`dataverse_impersonate` runs one tool call as another user. Your account needs the `prvActOnBehalfOfAnotherUser` privilege, and a System Administrator cannot be impersonated.
 
 ---
 
@@ -133,7 +157,8 @@ Any tool can be executed on behalf of another user via `dataverse_impersonate`, 
 | Status              | Behavior                                  | Attempts                 |
 | :------------------ | :---------------------------------------- | :----------------------- |
 | **401**             | Invalidate token, retry with fresh token  | 1                        |
-| **429 / 503 / 504** | Exponential backoff (2^attempt × 1000 ms) | `maxRetries` (default 3) |
+| **429 / 503**       | Retried with exponential backoff, at most 30 s apart | `maxRetries` (default 3) |
+| **504**             | Retried only when repeating the request is safe | `maxRetries` (default 3) |
 | **Other**           | Throw immediately with actionable message | 0                        |
 
 ---
@@ -146,7 +171,7 @@ Any tool can be executed on behalf of another user via `dataverse_impersonate`, 
 | OData injection       | `esc()` utility for single-quote escaping               |
 | File column safety    | `columnName` validated against `/^[a-zA-Z0-9_]+$/`      |
 | Impersonation cleanup | `MSCRMCallerId` cleaned in `finally` block              |
-| No secrets in logs    | PATs, tokens and headers are excluded from tool responses by design |
+| Tool output           | Tokens and secrets are not written to tool responses; Dataverse error text is passed through as returned |
 
 ---
 
@@ -163,4 +188,4 @@ Any tool can be executed on behalf of another user via `dataverse_impersonate`, 
 | **No `$<Content-ID>`** | Cross-referencing created entities within a changeset not supported                    |
 | **Token expiry**       | Refresh tokens expire after ~90 days of inactivity                                     |
 
-For the complete technical reference with parameter tables, see [CAPABILITIES.md on GitHub](https://github.com/codeurali/mcp-dataverse/blob/master/CAPABILITIES.md).
+For every parameter table, see [CAPABILITIES.md on GitHub](https://github.com/codeurali/mcp-dataverse/blob/master/CAPABILITIES.md).
