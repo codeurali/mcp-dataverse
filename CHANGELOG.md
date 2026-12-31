@@ -5,6 +5,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — [Semantic V
 
 ---
 
+## [0.9.6] - 2026-12-31
+
+### Changed
+- The 29 MCP Apps have a new look, in light and dark, and fill the width of the chat.
+- The panels travel inside the app loader, so a host that hands over only the loader still shows them.
+- The install wizard proposes the local (stdio) server by default.
+
+### Fixed
+- Apps opened in VS Code now connect to the host.
+- Copy as Markdown works where the host blocks the clipboard API.
+- The first sign-in waits longer for the device code.
+- The bulk and batch descriptions say that elastic tables do not roll back.
+- `update` no longer says npx always runs the latest version.
+
 ## [0.9.5] - 2026-12-30
 
 Compared with 0.8.0 as published on npm. The server now registers 163 tools (101 in 0.8.0); by default it lists 7 entry tools that reach them.

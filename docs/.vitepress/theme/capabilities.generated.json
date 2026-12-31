@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/docs-sync.ts (npm run docs:sync) -- do not edit",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "resources": 4,
   "prompts": 5,
   "apps": [

@@ -1,6 +1,6 @@
 # MCP Dataverse Server — Complete Capabilities Reference
 
-> **Version**: 0.9.5 | **API Version**: Dataverse Web API v9.2 | **Transport**: stdio · Streamable HTTP
+> **Version**: 0.9.6 | **API Version**: Dataverse Web API v9.2 | **Transport**: stdio · Streamable HTTP
 
 163 tools across 48 categories (144 core + 19 MCP App bridge) for the full Dataverse lifecycle: schema, CRUD, bulk operations, FetchXML, solutions, plugins, audit, files, users, teams, RBAC, attribute management, environment variables, workflows, schema write, record access, web resources, and more.
 
@@ -817,7 +817,7 @@ Read-only impact analysis of a table or one of its columns: lists what depends o
 
 _changes data · destructive_
 
-Executes multiple Dataverse operations in a single HTTP $batch request to reduce network round-trips and improve throughput. Accepts up to 1000 individual GET, POST, PATCH, or DELETE requests. Use for bulk creates, updates, or deletes that need to be grouped for performance. Set useChangeset=true to wrap all mutating operations (POST/PATCH/DELETE) in an atomic changeset — a failure rolls back ALL changeset operations. Individual per-operation results (status, body) are returned as an array in the same order as the input requests. $REF OPERATIONS (N:N/1:N associations): POST to a collection-valued navigation property (N:N): url='roles({id})/roleprivileges_association/$ref', body must contain { "@odata.id": "https://\<org_url>/api/data/v9.2/privileges({privilegeId})" } with an ABSOLUTE URL — a relative URL will cause a 400 error. PUT to a single-valued navigation property (lookup/1:N): url='contacts({id})/account_primary_contact/$ref', body must contain { "@odata.id": "https://\<org_url>/api/data/v9.2/accounts({accountId})" } with an ABSOLUTE URL. Example: { method: 'POST', url: 'roles({roleId})/roleprivileges_association/$ref', body: { '@odata.id': 'https://org.crm.dynamics.com/api/data/v9.2/privileges({privilegeId})' } }.
+Executes multiple Dataverse operations in a single HTTP $batch request to reduce network round-trips and improve throughput. Accepts up to 1000 individual GET, POST, PATCH, or DELETE requests. Use for bulk creates, updates, or deletes that need to be grouped for performance. Set useChangeset=true to wrap all mutating operations (POST/PATCH/DELETE) in an atomic changeset — a failure rolls back ALL changeset operations (standard tables only: writes to elastic tables are not rolled back). Individual per-operation results (status, body) are returned as an array in the same order as the input requests. $REF OPERATIONS (N:N/1:N associations): POST to a collection-valued navigation property (N:N): url='roles({id})/roleprivileges_association/$ref', body must contain { "@odata.id": "https://\<org_url>/api/data/v9.2/privileges({privilegeId})" } with an ABSOLUTE URL — a relative URL will cause a 400 error. PUT to a single-valued navigation property (lookup/1:N): url='contacts({id})/account_primary_contact/$ref', body must contain { "@odata.id": "https://\<org_url>/api/data/v9.2/accounts({accountId})" } with an ABSOLUTE URL. Example: { method: 'POST', url: 'roles({roleId})/roleprivileges_association/$ref', body: { '@odata.id': 'https://org.crm.dynamics.com/api/data/v9.2/privileges({privilegeId})' } }.
 
 **When to use:** Bulk creates, updates, or deletes (up to 1000 ops) needing a single HTTP round-trip; batched $ref associations.
 
@@ -831,7 +831,7 @@ Executes multiple Dataverse operations in a single HTTP $batch request to reduce
 | `requests[].method` | `"GET"\|"POST"\|"PATCH"\|"DELETE"` | ✓ in parent | HTTP method |
 | `requests[].url` | `string` | ✓ in parent | Relative URL (e.g., "accounts(guid)" or "contacts"). For $ref operations (e.g. "roles({id})/roleprivileges_association/$ref"), the request body MUST include "@odata.id" with an ABSOLUTE URL — relative URLs in @odata.id cause 400 errors. |
 | `requests[].body` | `object` | — | Request body for POST/PATCH operations |
-| `useChangeset` | `boolean` | — | Wrap mutating operations (POST/PATCH/DELETE) in an atomic changeset. A failure rolls back ALL operations in the changeset. Defaults to false. |
+| `useChangeset` | `boolean` | — | Wrap mutating operations (POST/PATCH/DELETE) in an atomic changeset. A failure rolls back ALL operations in the changeset. (Elastic tables are not rolled back.) Defaults to false. |
 
 > "Create 3 contacts in a single atomic batch"
 
@@ -843,7 +843,7 @@ Executes multiple Dataverse operations in a single HTTP $batch request to reduce
 
 _changes data_
 
-Creates many records of ONE table in a single CreateMultiple request and returns the new ids in order. Max 1000 records per call (100-1000 is the sweet spot for standard tables; the whole call rolls back on any error). All records must belong to the same table and the table must support the message (custom tables and many standard tables do; test with a small call first).
+Creates many records of ONE table in a single CreateMultiple request and returns the new ids in order. Max 1000 records per call (100-1000 is the sweet spot for standard tables; on standard tables the whole call rolls back on any error; elastic tables do not roll back, so records written before the error stay). All records must belong to the same table and the table must support the message (custom tables and many standard tables do; test with a small call first).
 
 **When to use:** Inserting 10+ records into the same table faster than dataverse_create or dataverse_batch_execute.
 
@@ -868,7 +868,7 @@ Creates many records of ONE table in a single CreateMultiple request and returns
 
 _changes data · idempotent_
 
-Updates many records of ONE table in a single UpdateMultiple request (PATCH semantics: only the supplied columns change). Alternate keys are not supported here; give each record its GUID. Max 1000 records per call (100-1000 is the sweet spot for standard tables; the whole call rolls back on any error). All records must belong to the same table and the table must support the message (custom tables and many standard tables do; test with a small call first).
+Updates many records of ONE table in a single UpdateMultiple request (PATCH semantics: only the supplied columns change). Alternate keys are not supported here; give each record its GUID. Max 1000 records per call (100-1000 is the sweet spot for standard tables; on standard tables the whole call rolls back on any error; elastic tables do not roll back, so records written before the error stay). All records must belong to the same table and the table must support the message (custom tables and many standard tables do; test with a small call first).
 
 **When to use:** Changing the same or different columns on many known records.
 
@@ -896,7 +896,7 @@ Updates many records of ONE table in a single UpdateMultiple request (PATCH sema
 
 _changes data · idempotent_
 
-Creates or updates many records of ONE table in a single UpsertMultiple request, matching each record by GUID (id) or alternate key (alternateKey, e.g. {accountnumber:'A1'}). The service returns no per-record created/updated flag. Duplicate keys in one call are rejected. Max 1000 records per call (100-1000 is the sweet spot for standard tables; the whole call rolls back on any error). All records must belong to the same table and the table must support the message (custom tables and many standard tables do; test with a small call first).
+Creates or updates many records of ONE table in a single UpsertMultiple request, matching each record by GUID (id) or alternate key (alternateKey, e.g. {accountnumber:'A1'}). The service returns no per-record created/updated flag. Duplicate keys in one call are rejected. Max 1000 records per call (100-1000 is the sweet spot for standard tables; on standard tables the whole call rolls back on any error; elastic tables do not roll back, so records written before the error stay). All records must belong to the same table and the table must support the message (custom tables and many standard tables do; test with a small call first).
 
 **When to use:** Syncing external data where you do not know which rows exist.
 
@@ -3591,4 +3591,4 @@ The server holds no privileges of its own: every call runs under the Microsoft E
 
 ---
 
-_This document reflects the MCP Dataverse server as of v0.9.5 — 163 tools across 48 categories._
+_This document reflects the MCP Dataverse server as of v0.9.6 — 163 tools across 48 categories._
