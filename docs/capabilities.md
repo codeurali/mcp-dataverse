@@ -5,7 +5,7 @@ description: Full reference of all 163 MCP Dataverse tools, 4 resource types, an
 
 # Full Capabilities Reference
 
-> **Version**: 0.9.5 | **API Version**: Dataverse Web API v9.2 | **Transport**: stdio · Streamable HTTP
+> **Version**: 0.9.6 | **API Version**: Dataverse Web API v9.2 | **Transport**: stdio · Streamable HTTP
 
 163 tools (144 core and 19 MCP App bridge tools) · 4 resources · 5 prompts across 48 categories.
 
